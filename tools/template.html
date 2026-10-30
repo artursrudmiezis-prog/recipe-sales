@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F4F7">
+<title>Recipe Secondary Sales · RFF · Silvanols</title>
+__PWA_HEAD__
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky header with one global filter bar; mobile = single column + bottom nav, desktop = top nav + 2-column cards */
+:root{
+  --bg:#F3F4F7;
+  --surface:#FFFFFF;
+  --surface-2:#F6F7FA;
+  --line:#E3E6EC;
+  --text:#121722;
+  --muted:#596273;
+  --faint:#8B93A2;
+  --accent:#3046C9;
+  --accent-soft:#E8EBFB;
+  --rff:#0E8A8C;
+  --sil:#E58600;
+  --pos:#18794E;
+  --pos-soft:#E3F4EA;
+  --neg:#C5302B;
+  --neg-soft:#FBE7E6;
+  --prev:#AEB5C2;
+  --shadow:0 1px 2px rgba(18,23,34,.05),0 2px 10px rgba(18,23,34,.04);
+  --font:'Onest',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+  --r:14px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1015;--surface:#151A21;--surface-2:#1B2129;--line:#29303A;--text:#E9EDF3;--muted:#A3ADBB;--faint:#6F7988;
+    --accent:#8C9AFF;--accent-soft:#232947;--rff:#33BFC1;--sil:#FFAA45;--pos:#4CC98A;--pos-soft:#15301F;--neg:#FF7A73;--neg-soft:#3A1A19;--prev:#4E5866;
+    --shadow:none;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1015;--surface:#151A21;--surface-2:#1B2129;--line:#29303A;--text:#E9EDF3;--muted:#A3ADBB;--faint:#6F7988;
+  --accent:#8C9AFF;--accent-soft:#232947;--rff:#33BFC1;--sil:#FFAA45;--pos:#4CC98A;--pos-soft:#15301F;--neg:#FF7A73;--neg-soft:#3A1A19;--prev:#4E5866;
+  --shadow:none;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;
+  padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+h1,h2,h3{margin:0;text-wrap:balance}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* header */
+header.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);
+  border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.brand-row{display:flex;align-items:center;gap:12px;padding:12px 0 8px}
+.brand{display:flex;flex-direction:column;min-width:0}
+.brand h1{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.brand small{font-size:11.5px;color:var(--faint)}
+.topnav{display:none;margin-left:auto;gap:4px}
+.topnav button{padding:8px 14px;border-radius:10px;border:1px solid transparent;background:none;color:var(--muted);font-weight:500;font-size:14px}
+.topnav button.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow);border:1px solid var(--line)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 0 10px}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{border:0;background:transparent;padding:6px 11px;border-radius:8px;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg button.on.rff{background:var(--rff);color:#fff}
+.seg button.on.sil{background:var(--sil);color:#1b1206}
+.sel{appearance:none;-webkit-appearance:none;background:var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238B93A2' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+  border:1px solid var(--line);border-radius:11px;padding:7px 30px 7px 11px;font-size:13px;font-weight:500}
+.sel:disabled{opacity:.45}
+.period{font-size:12px;color:var(--muted);padding:0 0 10px;margin-top:-2px}
+.period b{color:var(--text);font-weight:600}
+
+/* bottom nav */
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:space-around;
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+nav.bottom button{border:0;background:none;flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:500;color:var(--faint);text-decoration:none;padding:5px 0;border-radius:10px}
+nav.bottom button svg{width:22px;height:22px}
+nav.bottom button.on{color:var(--accent)}
+
+/* views */
+main{padding:14px 0 24px}
+.view{display:none;flex-direction:column;gap:14px}
+.view.on{display:flex}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.grid > *{min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px}
+.card-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;min-height:28px}
+.card-h h2{font-size:14.5px;font-weight:650;font-weight:600}
+.card-h .sp{flex:1}
+.card-h .hint{font-size:12px;color:var(--faint)}
+.link{border:0;background:none;color:var(--accent);font-weight:600;font-size:13px;padding:4px 2px;text-decoration:none}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px;min-width:0}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:3px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .c{font-size:12px;color:var(--faint);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+
+/* delta pill */
+.dp{display:inline-flex;align-items:center;gap:2px;font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:6px;white-space:nowrap}
+.dp.up{color:var(--pos);background:var(--pos-soft)}
+.dp.down{color:var(--neg);background:var(--neg-soft)}
+.dp.new{color:var(--accent);background:var(--accent-soft)}
+.dp.zero{color:var(--muted);background:var(--surface-2)}
+
+/* chart */
+.chart{width:100%;position:relative}
+.chart svg{display:block;width:100%}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .gt{fill:var(--faint);font-size:10.5px}
+.chart .xt{fill:var(--muted);font-size:11px}
+.chart .xt.on{fill:var(--text);font-weight:700}
+.chart .b{transition:opacity .12s}
+.chart .b.dim{opacity:.35}
+.chart .pl{fill:none;stroke:var(--prev);stroke-width:2;stroke-dasharray:4 3}
+.chart .pd{fill:var(--surface);stroke:var(--prev);stroke-width:2}
+.chart .hit{fill:transparent;cursor:pointer}
+.cap{font-size:12.5px;color:var(--muted);margin-top:8px;min-height:36px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.cap b{color:var(--text)}
+.legend{display:flex;gap:12px;font-size:11.5px;color:var(--faint)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.legend i.ln{height:0;border-top:2px dashed var(--prev);border-radius:0;width:14px;vertical-align:3px}
+.mtog button{padding:4px 9px;font-size:12px}
+
+/* bars list (regions / manufacturers) */
+.bars{display:flex;flex-direction:column;gap:4px}
+.bar-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 8px;border-radius:10px;border:0;background:none;text-align:left;width:100%}
+.bar-row.clk:hover{background:var(--surface-2)}
+.bar-row .n{font-weight:600;font-size:13.5px}
+.bar-row .n small{font-weight:400;color:var(--faint);margin-left:6px;font-size:12px}
+.bar-row .v{text-align:right;font-weight:600;font-size:13.5px;white-space:nowrap}
+.bar-row .tr{grid-column:1/-1;height:6px;background:var(--surface-2);border-radius:4px;overflow:hidden}
+.bar-row .tr div{height:100%;border-radius:4px;background:var(--accent)}
+.bar-row .m{grid-column:1/-1;display:flex;gap:8px;font-size:11.5px;color:var(--faint);align-items:center}
+
+/* rows */
+.list{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:10px;padding:10px 6px;border-top:1px solid var(--line);cursor:pointer;border-radius:0}
+.list > .row:first-child{border-top:0}
+.row:hover{background:var(--surface-2)}
+.row .rk{width:22px;flex:none;text-align:center;font-size:12px;font-weight:600;color:var(--faint)}
+.row .mn{flex:1;min-width:0}
+.row .t{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.row .nm{text-align:right;flex:none}
+.row .nm .v{font-weight:600;font-size:13.5px;white-space:nowrap}
+.row .nm .s{display:flex;justify-content:flex-end;gap:6px;align-items:center}
+.row .spk{flex:none;width:64px;height:26px}
+.spk path.a{fill:var(--accent-soft);stroke:none}
+.spk path.l{fill:none;stroke:var(--accent);stroke-width:1.5}
+.spk circle{fill:var(--accent)}
+.star{flex:none;border:0;background:none;padding:4px;color:var(--line);line-height:0;border-radius:8px}
+.star svg{width:19px;height:19px}
+.star.on{color:#F2B705}
+.star:hover{color:var(--faint)}
+.star.on:hover{color:#D9A300}
+.chip{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:5px;letter-spacing:.02em;vertical-align:1px}
+.chip.RFF{color:var(--rff);background:color-mix(in srgb,var(--rff) 14%,transparent)}
+.chip.SIL{color:var(--sil);background:color-mix(in srgb,var(--sil) 16%,transparent)}
+.chip.reg{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+.more{margin:8px auto 0;display:block;border:1px solid var(--line);background:var(--surface-2);padding:9px 16px;border-radius:10px;font-weight:600;font-size:13px}
+.empty{padding:22px 8px;text-align:center;color:var(--faint);font-size:13px}
+
+/* toolbar */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.search{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:0 12px;box-shadow:var(--shadow)}
+.search svg{width:17px;height:17px;color:var(--faint);flex:none}
+.search input{border:0;outline:0;background:transparent;padding:10px 0;width:100%;font-size:15px}
+.search .x{border:0;background:none;color:var(--faint);padding:4px;display:none}
+.search.has .x{display:block}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{border:1px solid var(--line);background:var(--surface);padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--muted);white-space:nowrap}
+.chips button.on{background:var(--text);border-color:var(--text);color:var(--bg)}
+.chips button .n{opacity:.6;margin-left:4px}
+.meta{font-size:12px;color:var(--faint);display:flex;gap:8px;align-items:center}
+.meta .sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:600;display:inline-flex;gap:6px;align-items:center;color:var(--muted)}
+.btn svg{width:15px;height:15px}
+
+/* detail head */
+.back{align-self:flex-start;border:0;background:none;display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-weight:600;padding:2px 0}
+.back svg{width:18px;height:18px}
+.dhead{display:flex;gap:12px;align-items:flex-start}
+.dhead .mn{flex:1;min-width:0}
+.dhead h2{font-size:21px;font-weight:700;letter-spacing:-.015em;line-height:1.2}
+.dhead .ad{color:var(--muted);margin-top:4px;font-size:13px}
+.dhead .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;font-size:12px;color:var(--faint)}
+.dhead .acts{display:flex;gap:6px;flex:none}
+.dhead .star{border:1px solid var(--line);background:var(--surface);padding:8px;border-radius:10px;color:var(--faint)}
+.dhead .star.on{color:#F2B705}
+a.btn{text-decoration:none}
+
+/* product rows (expandable) */
+.prow{border-top:1px solid var(--line)}
+.list > .prow:first-child{border-top:0}
+.prow .row{border-top:0}
+.prow.open{background:var(--surface-2);border-radius:10px}
+.prow .exp{padding:2px 8px 12px}
+.prow .exp .cap{min-height:0}
+
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:.2s;z-index:60}
+.toast.on{opacity:1;transform:translateX(-50%)}
+
+.loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:var(--bg);z-index:100;color:var(--muted)}
+.loading.hide{display:none}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.foot{font-size:11.5px;color:var(--faint);text-align:center;padding:8px 0 0}
+
+.install{display:none;gap:12px;align-items:center;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:var(--r);padding:12px 14px;margin-bottom:14px}
+.install.on{display:flex}
+.install img{width:40px;height:40px;border-radius:10px;flex:none}
+.install .mn{flex:1;min-width:0;font-size:13px;color:var(--text)}
+.install .mn b{display:block;font-size:14px;margin-bottom:2px}
+.install .ib{border:0;background:var(--accent);color:#fff;font-weight:600;border-radius:10px;padding:8px 12px;font-size:13px}
+.install .ix{border:0;background:none;color:var(--faint);font-size:18px;padding:4px 6px}
+.offline{display:none;font-size:12px;color:var(--neg);font-weight:600}
+.offline.on{display:inline}
+@media (display-mode: standalone){ .brand-row{padding-top:6px} }
+@media (min-width:900px){
+  body{padding-bottom:0}
+  nav.bottom{display:none}
+  .topnav{display:flex}
+  .grid.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .toast{bottom:24px}
+  .brand-row{padding-top:14px}
+}
+@media (max-width:420px){
+  .row .spk{display:none}
+  .kpi .v{font-size:19px}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="loading" id="loading"><div class="spin"></div><div>Ielādē datus…</div></div>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand-row">
+      <div class="brand">
+        <h1>Recipe Secondary Sales</h1>
+        <small><span id="dataNote">RFF · Silvanols</span> <span class="offline" id="offline">· bez interneta</span></small>
+      </div>
+      <nav class="topnav" id="topnav">
+        <button type="button" data-go="parskats" data-tab="parskats">Pārskats</button>
+        <button type="button" data-go="aptiekas" data-tab="aptiekas">Aptiekas</button>
+        <button type="button" data-go="produkti" data-tab="produkti">Produkti</button>
+        <button type="button" data-go="izlase" data-tab="izlase">Izlase</button>
+      </nav>
+    </div>
+    <div class="filters">
+      <div class="seg" id="fYear" role="group" aria-label="Gads"></div>
+      <label for="fMonth" style="position:absolute;left:-9999px">Mēnesis</label>
+      <select class="sel" id="fMonth"></select>
+      <div class="seg" id="fManuf" role="group" aria-label="Ražotājs"></div>
+    </div>
+    <div class="period" id="periodNote"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="install" id="install"><img src="icon-192.png" alt=""><div class="mn" id="installText"></div><button class="ib" id="installBtn" hidden>Uzstādīt</button><button class="ix" id="installX" aria-label="Aizvērt">✕</button></div>
+  <!-- OVERVIEW -->
+  <section class="view" id="v-parskats">
+    <div class="kpis" id="ovKpis"></div>
+    <div class="card">
+      <div class="card-h"><h2 id="ovChartTitle">Pa mēnešiem</h2><span class="sp"></span><div class="seg mtog" data-metric></div></div>
+      <div class="chart" id="ovChart"></div>
+      <div class="cap" id="ovCap"></div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <div class="card-h"><h2>Reģioni</h2><span class="sp"></span><span class="hint">pieskaries, lai redzētu aptiekas</span></div>
+        <div class="bars" id="ovRegions"></div>
+      </div>
+      <div class="card" id="ovManufCard">
+        <div class="card-h"><h2>Ražotāji</h2></div>
+        <div class="bars" id="ovManuf"></div>
+      </div>
+    </div>
+    <div class="grid g2" id="ovMovers">
+      <div class="card">
+        <div class="card-h"><h2>Lielākais pieaugums</h2><span class="sp"></span><span class="hint">€ pret pērno gadu</span></div>
+        <div class="list" id="ovUp"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Lielākais kritums</h2><span class="sp"></span><span class="hint">€ pret pērno gadu</span></div>
+        <div class="list" id="ovDown"></div>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <div class="card-h"><h2>Lielākās aptiekas</h2><span class="sp"></span><button type="button" class="link" data-go="aptiekas">Visas →</button></div>
+        <div class="list" id="ovTopC"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Pārdotākie produkti</h2><span class="sp"></span><button type="button" class="link" data-go="produkti">Visi →</button></div>
+        <div class="list" id="ovTopP"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHARMACIES -->
+  <section class="view" id="v-aptiekas">
+    <div class="tools">
+      <div class="search" id="cSearchBox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="M21 21l-4.5-4.5"/></svg>
+        <label for="cSearch" style="position:absolute;left:-9999px">Meklēt aptieku</label>
+        <input id="cSearch" type="search" placeholder="Nosaukums, adrese vai klienta Nr." autocomplete="off">
+        <button class="x" data-clear="cSearch" aria-label="Notīrīt">✕</button>
+      </div>
+      <label for="cSort" style="position:absolute;left:-9999px">Kārtot</label>
+      <select class="sel" id="cSort">
+        <option value="s">Summa ↓</option>
+        <option value="d">Daudzums ↓</option>
+        <option value="ds">Pieaugums € ↓</option>
+        <option value="dsn">Kritums € ↓</option>
+        <option value="n">Nosaukums A–Z</option>
+      </select>
+    </div>
+    <div class="chips" id="cRegions"></div>
+    <div class="card">
+      <div class="meta"><span id="cMeta"></span><span class="sp"></span><button class="btn" id="cCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>Kopēt Excel</button></div>
+      <div class="list" id="cList"></div>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section class="view" id="v-produkti">
+    <div class="tools">
+      <div class="search" id="pSearchBox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="M21 21l-4.5-4.5"/></svg>
+        <label for="pSearch" style="position:absolute;left:-9999px">Meklēt produktu</label>
+        <input id="pSearch" type="search" placeholder="Meklēt produktu…" autocomplete="off">
+        <button class="x" data-clear="pSearch" aria-label="Notīrīt">✕</button>
+      </div>
+      <label for="pSort" style="position:absolute;left:-9999px">Kārtot</label>
+      <select class="sel" id="pSort">
+        <option value="s">Summa ↓</option>
+        <option value="d">Daudzums ↓</option>
+        <option value="ds">Pieaugums € ↓</option>
+        <option value="dsn">Kritums € ↓</option>
+        <option value="k">Aptieku skaits ↓</option>
+        <option value="n">Nosaukums A–Z</option>
+      </select>
+    </div>
+    <div class="card">
+      <div class="meta"><span id="pMeta"></span><span class="sp"></span><button class="btn" id="pCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>Kopēt Excel</button></div>
+      <div class="list" id="pList"></div>
+    </div>
+  </section>
+
+  <!-- FAVOURITES -->
+  <section class="view" id="v-izlase">
+    <div class="card">
+      <div class="card-h"><h2>Manas aptiekas</h2><span class="sp"></span><span class="hint">atzīmē ar ☆, saglabājas šajā ierīcē</span></div>
+      <div class="list" id="fList"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Nesen skatītās</h2></div>
+      <div class="list" id="rList"></div>
+    </div>
+  </section>
+
+  <!-- PHARMACY DETAIL -->
+  <section class="view" id="v-aptieka">
+    <button class="back" data-back="aptiekas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Atpakaļ</button>
+    <div class="dhead" id="dHead"></div>
+    <div class="kpis" id="dKpis"></div>
+    <div class="card">
+      <div class="card-h"><h2 id="dChartTitle">Pa mēnešiem</h2><span class="sp"></span><div class="seg mtog" data-metric></div></div>
+      <div class="chart" id="dChart"></div>
+      <div class="cap" id="dCap"></div>
+    </div>
+    <div class="card" id="dManufCard">
+      <div class="card-h"><h2>Ražotāji</h2></div>
+      <div class="bars" id="dManuf"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Produkti</h2><span class="sp"></span><button class="btn" id="dCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>Kopēt Excel</button></div>
+      <div class="tools" style="margin-bottom:10px">
+        <div class="chips" id="dTabs"></div>
+      </div>
+      <div class="tools" style="margin-bottom:6px">
+        <div class="search" style="box-shadow:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="M21 21l-4.5-4.5"/></svg>
+          <label for="dSearch" style="position:absolute;left:-9999px">Filtrēt produktus</label>
+          <input id="dSearch" type="search" placeholder="Filtrēt produktus…" autocomplete="off">
+        </div>
+        <label for="dSort" style="position:absolute;left:-9999px">Kārtot produktus</label>
+        <select class="sel" id="dSort">
+          <option value="s">Summa ↓</option>
+          <option value="d">Daudzums ↓</option>
+          <option value="ds">Pieaugums € ↓</option>
+          <option value="dsn">Kritums € ↓</option>
+          <option value="n">Nosaukums A–Z</option>
+        </select>
+      </div>
+      <div class="list" id="dProds"></div>
+    </div>
+  </section>
+
+  <!-- PRODUCT DETAIL -->
+  <section class="view" id="v-produkts">
+    <button class="back" data-back="produkti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Atpakaļ</button>
+    <div class="dhead" id="pdHead"></div>
+    <div class="kpis" id="pdKpis"></div>
+    <div class="card">
+      <div class="card-h"><h2 id="pdChartTitle">Pa mēnešiem</h2><span class="sp"></span><div class="seg mtog" data-metric></div></div>
+      <div class="chart" id="pdChart"></div>
+      <div class="cap" id="pdCap"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Aptiekas</h2><span class="sp"></span><button class="btn" id="pdCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>Kopēt Excel</button></div>
+      <div class="tools" style="margin-bottom:8px"><div class="chips" id="pdTabs"></div></div>
+      <div class="tools" style="margin-bottom:6px"><div class="chips" id="pdRegions"></div></div>
+      <div class="list" id="pdList"></div>
+    </div>
+  </section>
+
+  <div class="foot" id="foot"></div>
+</main>
+
+<nav class="bottom" id="bottomnav">
+  <button type="button" data-go="parskats" data-tab="parskats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Pārskats</button>
+  <button type="button" data-go="aptiekas" data-tab="aptiekas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M12 8v8M8 12h8"/></svg>Aptiekas</button>
+  <button type="button" data-go="produkti" data-tab="produkti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-45 12 12)"/><path d="M9.2 9.2l5.6 5.6"/></svg>Produkti</button>
+  <button type="button" data-go="izlase" data-tab="izlase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>Izlase</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/*! pako 2.1.0 https://github.com/nodeca/pako @license (MIT AND Zlib) */
+!function(e,t){"object"==typeof exports&&"undefined"!=typeof module?t(exports):"function"==typeof define&&define.amd?define(["exports"],t):t((e="undefined"!=typeof globalThis?globalThis:e||self).pako={})}(this,(function(e){"use strict";var t=(e,t,i,n)=>{let a=65535&e|0,r=e>>>16&65535|0,o=0;for(;0!==i;){o=i>2e3?2e3:i,i-=o;do{a=a+t[n++]|0,r=r+a|0}while(--o);a%=65521,r%=65521}return a|r<<16|0};const i=new Uint32Array((()=>{let e,t=[];for(var i=0;i<256;i++){e=i;for(var n=0;n<8;n++)e=1&e?3988292384^e>>>1:e>>>1;t[i]=e}return t})());var n=(e,t,n,a)=>{const r=i,o=a+n;e^=-1;for(let i=a;i<o;i++)e=e>>>8^r[255&(e^t[i])];return-1^e};const a=16209;var r=function(e,t){let i,n,r,o,s,l,d,f,c,h,u,w,b,m,k,_,g,p,v,x,y,E,R,A;const Z=e.state;i=e.next_in,R=e.input,n=i+(e.avail_in-5),r=e.next_out,A=e.output,o=r-(t-e.avail_out),s=r+(e.avail_out-257),l=Z.dmax,d=Z.wsize,f=Z.whave,c=Z.wnext,h=Z.window,u=Z.hold,w=Z.bits,b=Z.lencode,m=Z.distcode,k=(1<<Z.lenbits)-1,_=(1<<Z.distbits)-1;e:do{w<15&&(u+=R[i++]<<w,w+=8,u+=R[i++]<<w,w+=8),g=b[u&k];t:for(;;){if(p=g>>>24,u>>>=p,w-=p,p=g>>>16&255,0===p)A[r++]=65535&g;else{if(!(16&p)){if(0==(64&p)){g=b[(65535&g)+(u&(1<<p)-1)];continue t}if(32&p){Z.mode=16191;break e}e.msg="invalid literal/length code",Z.mode=a;break e}v=65535&g,p&=15,p&&(w<p&&(u+=R[i++]<<w,w+=8),v+=u&(1<<p)-1,u>>>=p,w-=p),w<15&&(u+=R[i++]<<w,w+=8,u+=R[i++]<<w,w+=8),g=m[u&_];i:for(;;){if(p=g>>>24,u>>>=p,w-=p,p=g>>>16&255,!(16&p)){if(0==(64&p)){g=m[(65535&g)+(u&(1<<p)-1)];continue i}e.msg="invalid distance code",Z.mode=a;break e}if(x=65535&g,p&=15,w<p&&(u+=R[i++]<<w,w+=8,w<p&&(u+=R[i++]<<w,w+=8)),x+=u&(1<<p)-1,x>l){e.msg="invalid distance too far back",Z.mode=a;break e}if(u>>>=p,w-=p,p=r-o,x>p){if(p=x-p,p>f&&Z.sane){e.msg="invalid distance too far back",Z.mode=a;break e}if(y=0,E=h,0===c){if(y+=d-p,p<v){v-=p;do{A[r++]=h[y++]}while(--p);y=r-x,E=A}}else if(c<p){if(y+=d+c-p,p-=c,p<v){v-=p;do{A[r++]=h[y++]}while(--p);if(y=0,c<v){p=c,v-=p;do{A[r++]=h[y++]}while(--p);y=r-x,E=A}}}else if(y+=c-p,p<v){v-=p;do{A[r++]=h[y++]}while(--p);y=r-x,E=A}for(;v>2;)A[r++]=E[y++],A[r++]=E[y++],A[r++]=E[y++],v-=3;v&&(A[r++]=E[y++],v>1&&(A[r++]=E[y++]))}else{y=r-x;do{A[r++]=A[y++],A[r++]=A[y++],A[r++]=A[y++],v-=3}while(v>2);v&&(A[r++]=A[y++],v>1&&(A[r++]=A[y++]))}break}}break}}while(i<n&&r<s);v=w>>3,i-=v,w-=v<<3,u&=(1<<w)-1,e.next_in=i,e.next_out=r,e.avail_in=i<n?n-i+5:5-(i-n),e.avail_out=r<s?s-r+257:257-(r-s),Z.hold=u,Z.bits=w};const o=15,s=new Uint16Array([3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258,0,0]),l=new Uint8Array([16,16,16,16,16,16,16,16,17,17,17,17,18,18,18,18,19,19,19,19,20,20,20,20,21,21,21,21,16,72,78]),d=new Uint16Array([1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577,0,0]),f=new Uint8Array([16,16,16,16,17,17,18,18,19,19,20,20,21,21,22,22,23,23,24,24,25,25,26,26,27,27,28,28,29,29,64,64]);var c=(e,t,i,n,a,r,c,h)=>{const u=h.bits;let w,b,m,k,_,g,p=0,v=0,x=0,y=0,E=0,R=0,A=0,Z=0,S=0,T=0,O=null;const U=new Uint16Array(16),D=new Uint16Array(16);let I,B,N,C=null;for(p=0;p<=o;p++)U[p]=0;for(v=0;v<n;v++)U[t[i+v]]++;for(E=u,y=o;y>=1&&0===U[y];y--);if(E>y&&(E=y),0===y)return a[r++]=20971520,a[r++]=20971520,h.bits=1,0;for(x=1;x<y&&0===U[x];x++);for(E<x&&(E=x),Z=1,p=1;p<=o;p++)if(Z<<=1,Z-=U[p],Z<0)return-1;if(Z>0&&(0===e||1!==y))return-1;for(D[1]=0,p=1;p<o;p++)D[p+1]=D[p]+U[p];for(v=0;v<n;v++)0!==t[i+v]&&(c[D[t[i+v]]++]=v);if(0===e?(O=C=c,g=20):1===e?(O=s,C=l,g=257):(O=d,C=f,g=0),T=0,v=0,p=x,_=r,R=E,A=0,m=-1,S=1<<E,k=S-1,1===e&&S>852||2===e&&S>592)return 1;for(;;){I=p-A,c[v]+1<g?(B=0,N=c[v]):c[v]>=g?(B=C[c[v]-g],N=O[c[v]-g]):(B=96,N=0),w=1<<p-A,b=1<<R,x=b;do{b-=w,a[_+(T>>A)+b]=I<<24|B<<16|N|0}while(0!==b);for(w=1<<p-1;T&w;)w>>=1;if(0!==w?(T&=w-1,T+=w):T=0,v++,0==--U[p]){if(p===y)break;p=t[i+c[v]]}if(p>E&&(T&k)!==m){for(0===A&&(A=E),_+=x,R=p-A,Z=1<<R;R+A<y&&(Z-=U[R+A],!(Z<=0));)R++,Z<<=1;if(S+=1<<R,1===e&&S>852||2===e&&S>592)return 1;m=T&k,a[m]=E<<24|R<<16|_-r|0}}return 0!==T&&(a[_+T]=p-A<<24|64<<16|0),h.bits=E,0},h={Z_NO_FLUSH:0,Z_PARTIAL_FLUSH:1,Z_SYNC_FLUSH:2,Z_FULL_FLUSH:3,Z_FINISH:4,Z_BLOCK:5,Z_TREES:6,Z_OK:0,Z_STREAM_END:1,Z_NEED_DICT:2,Z_ERRNO:-1,Z_STREAM_ERROR:-2,Z_DATA_ERROR:-3,Z_MEM_ERROR:-4,Z_BUF_ERROR:-5,Z_NO_COMPRESSION:0,Z_BEST_SPEED:1,Z_BEST_COMPRESSION:9,Z_DEFAULT_COMPRESSION:-1,Z_FILTERED:1,Z_HUFFMAN_ONLY:2,Z_RLE:3,Z_FIXED:4,Z_DEFAULT_STRATEGY:0,Z_BINARY:0,Z_TEXT:1,Z_UNKNOWN:2,Z_DEFLATED:8};const{Z_FINISH:u,Z_BLOCK:w,Z_TREES:b,Z_OK:m,Z_STREAM_END:k,Z_NEED_DICT:_,Z_STREAM_ERROR:g,Z_DATA_ERROR:p,Z_MEM_ERROR:v,Z_BUF_ERROR:x,Z_DEFLATED:y}=h,E=16180,R=16190,A=16191,Z=16192,S=16194,T=16199,O=16200,U=16206,D=16209,I=e=>(e>>>24&255)+(e>>>8&65280)+((65280&e)<<8)+((255&e)<<24);function B(){this.strm=null,this.mode=0,this.last=!1,this.wrap=0,this.havedict=!1,this.flags=0,this.dmax=0,this.check=0,this.total=0,this.head=null,this.wbits=0,this.wsize=0,this.whave=0,this.wnext=0,this.window=null,this.hold=0,this.bits=0,this.length=0,this.offset=0,this.extra=0,this.lencode=null,this.distcode=null,this.lenbits=0,this.distbits=0,this.ncode=0,this.nlen=0,this.ndist=0,this.have=0,this.next=null,this.lens=new Uint16Array(320),this.work=new Uint16Array(288),this.lendyn=null,this.distdyn=null,this.sane=0,this.back=0,this.was=0}const N=e=>{if(!e)return 1;const t=e.state;return!t||t.strm!==e||t.mode<E||t.mode>16211?1:0},C=e=>{if(N(e))return g;const t=e.state;return e.total_in=e.total_out=t.total=0,e.msg="",t.wrap&&(e.adler=1&t.wrap),t.mode=E,t.last=0,t.havedict=0,t.flags=-1,t.dmax=32768,t.head=null,t.hold=0,t.bits=0,t.lencode=t.lendyn=new Int32Array(852),t.distcode=t.distdyn=new Int32Array(592),t.sane=1,t.back=-1,m},z=e=>{if(N(e))return g;const t=e.state;return t.wsize=0,t.whave=0,t.wnext=0,C(e)},F=(e,t)=>{let i;if(N(e))return g;const n=e.state;return t<0?(i=0,t=-t):(i=5+(t>>4),t<48&&(t&=15)),t&&(t<8||t>15)?g:(null!==n.window&&n.wbits!==t&&(n.window=null),n.wrap=i,n.wbits=t,z(e))},L=(e,t)=>{if(!e)return g;const i=new B;e.state=i,i.strm=e,i.window=null,i.mode=E;const n=F(e,t);return n!==m&&(e.state=null),n};let M,H,j=!0;const K=e=>{if(j){M=new Int32Array(512),H=new Int32Array(32);let t=0;for(;t<144;)e.lens[t++]=8;for(;t<256;)e.lens[t++]=9;for(;t<280;)e.lens[t++]=7;for(;t<288;)e.lens[t++]=8;for(c(1,e.lens,0,288,M,0,e.work,{bits:9}),t=0;t<32;)e.lens[t++]=5;c(2,e.lens,0,32,H,0,e.work,{bits:5}),j=!1}e.lencode=M,e.lenbits=9,e.distcode=H,e.distbits=5},P=(e,t,i,n)=>{let a;const r=e.state;return null===r.window&&(r.wsize=1<<r.wbits,r.wnext=0,r.whave=0,r.window=new Uint8Array(r.wsize)),n>=r.wsize?(r.window.set(t.subarray(i-r.wsize,i),0),r.wnext=0,r.whave=r.wsize):(a=r.wsize-r.wnext,a>n&&(a=n),r.window.set(t.subarray(i-n,i-n+a),r.wnext),(n-=a)?(r.window.set(t.subarray(i-n,i),0),r.wnext=n,r.whave=r.wsize):(r.wnext+=a,r.wnext===r.wsize&&(r.wnext=0),r.whave<r.wsize&&(r.whave+=a))),0};var Y={inflateReset:z,inflateReset2:F,inflateResetKeep:C,inflateInit:e=>L(e,15),inflateInit2:L,inflate:(e,i)=>{let a,o,s,l,d,f,h,B,C,z,F,L,M,H,j,Y,G,X,W,q,J,Q,V=0;const $=new Uint8Array(4);let ee,te;const ie=new Uint8Array([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]);if(N(e)||!e.output||!e.input&&0!==e.avail_in)return g;a=e.state,a.mode===A&&(a.mode=Z),d=e.next_out,s=e.output,h=e.avail_out,l=e.next_in,o=e.input,f=e.avail_in,B=a.hold,C=a.bits,z=f,F=h,Q=m;e:for(;;)switch(a.mode){case E:if(0===a.wrap){a.mode=Z;break}for(;C<16;){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}if(2&a.wrap&&35615===B){0===a.wbits&&(a.wbits=15),a.check=0,$[0]=255&B,$[1]=B>>>8&255,a.check=n(a.check,$,2,0),B=0,C=0,a.mode=16181;break}if(a.head&&(a.head.done=!1),!(1&a.wrap)||(((255&B)<<8)+(B>>8))%31){e.msg="incorrect header check",a.mode=D;break}if((15&B)!==y){e.msg="unknown compression method",a.mode=D;break}if(B>>>=4,C-=4,J=8+(15&B),0===a.wbits&&(a.wbits=J),J>15||J>a.wbits){e.msg="invalid window size",a.mode=D;break}a.dmax=1<<a.wbits,a.flags=0,e.adler=a.check=1,a.mode=512&B?16189:A,B=0,C=0;break;case 16181:for(;C<16;){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}if(a.flags=B,(255&a.flags)!==y){e.msg="unknown compression method",a.mode=D;break}if(57344&a.flags){e.msg="unknown header flags set",a.mode=D;break}a.head&&(a.head.text=B>>8&1),512&a.flags&&4&a.wrap&&($[0]=255&B,$[1]=B>>>8&255,a.check=n(a.check,$,2,0)),B=0,C=0,a.mode=16182;case 16182:for(;C<32;){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}a.head&&(a.head.time=B),512&a.flags&&4&a.wrap&&($[0]=255&B,$[1]=B>>>8&255,$[2]=B>>>16&255,$[3]=B>>>24&255,a.check=n(a.check,$,4,0)),B=0,C=0,a.mode=16183;case 16183:for(;C<16;){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}a.head&&(a.head.xflags=255&B,a.head.os=B>>8),512&a.flags&&4&a.wrap&&($[0]=255&B,$[1]=B>>>8&255,a.check=n(a.check,$,2,0)),B=0,C=0,a.mode=16184;case 16184:if(1024&a.flags){for(;C<16;){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}a.length=B,a.head&&(a.head.extra_len=B),512&a.flags&&4&a.wrap&&($[0]=255&B,$[1]=B>>>8&255,a.check=n(a.check,$,2,0)),B=0,C=0}else a.head&&(a.head.extra=null);a.mode=16185;case 16185:if(1024&a.flags&&(L=a.length,L>f&&(L=f),L&&(a.head&&(J=a.head.extra_len-a.length,a.head.extra||(a.head.extra=new Uint8Array(a.head.extra_len)),a.head.extra.set(o.subarray(l,l+L),J)),512&a.flags&&4&a.wrap&&(a.check=n(a.check,o,L,l)),f-=L,l+=L,a.length-=L),a.length))break e;a.length=0,a.mode=16186;case 16186:if(2048&a.flags){if(0===f)break e;L=0;do{J=o[l+L++],a.head&&J&&a.length<65536&&(a.head.name+=String.fromCharCode(J))}while(J&&L<f);if(512&a.flags&&4&a.wrap&&(a.check=n(a.check,o,L,l)),f-=L,l+=L,J)break e}else a.head&&(a.head.name=null);a.length=0,a.mode=16187;case 16187:if(4096&a.flags){if(0===f)break e;L=0;do{J=o[l+L++],a.head&&J&&a.length<65536&&(a.head.comment+=String.fromCharCode(J))}while(J&&L<f);if(512&a.flags&&4&a.wrap&&(a.check=n(a.check,o,L,l)),f-=L,l+=L,J)break e}else a.head&&(a.head.comment=null);a.mode=16188;case 16188:if(512&a.flags){for(;C<16;){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}if(4&a.wrap&&B!==(65535&a.check)){e.msg="header crc mismatch",a.mode=D;break}B=0,C=0}a.head&&(a.head.hcrc=a.flags>>9&1,a.head.done=!0),e.adler=a.check=0,a.mode=A;break;case 16189:for(;C<32;){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}e.adler=a.check=I(B),B=0,C=0,a.mode=R;case R:if(0===a.havedict)return e.next_out=d,e.avail_out=h,e.next_in=l,e.avail_in=f,a.hold=B,a.bits=C,_;e.adler=a.check=1,a.mode=A;case A:if(i===w||i===b)break e;case Z:if(a.last){B>>>=7&C,C-=7&C,a.mode=U;break}for(;C<3;){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}switch(a.last=1&B,B>>>=1,C-=1,3&B){case 0:a.mode=16193;break;case 1:if(K(a),a.mode=T,i===b){B>>>=2,C-=2;break e}break;case 2:a.mode=16196;break;case 3:e.msg="invalid block type",a.mode=D}B>>>=2,C-=2;break;case 16193:for(B>>>=7&C,C-=7&C;C<32;){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}if((65535&B)!=(B>>>16^65535)){e.msg="invalid stored block lengths",a.mode=D;break}if(a.length=65535&B,B=0,C=0,a.mode=S,i===b)break e;case S:a.mode=16195;case 16195:if(L=a.length,L){if(L>f&&(L=f),L>h&&(L=h),0===L)break e;s.set(o.subarray(l,l+L),d),f-=L,l+=L,h-=L,d+=L,a.length-=L;break}a.mode=A;break;case 16196:for(;C<14;){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}if(a.nlen=257+(31&B),B>>>=5,C-=5,a.ndist=1+(31&B),B>>>=5,C-=5,a.ncode=4+(15&B),B>>>=4,C-=4,a.nlen>286||a.ndist>30){e.msg="too many length or distance symbols",a.mode=D;break}a.have=0,a.mode=16197;case 16197:for(;a.have<a.ncode;){for(;C<3;){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}a.lens[ie[a.have++]]=7&B,B>>>=3,C-=3}for(;a.have<19;)a.lens[ie[a.have++]]=0;if(a.lencode=a.lendyn,a.lenbits=7,ee={bits:a.lenbits},Q=c(0,a.lens,0,19,a.lencode,0,a.work,ee),a.lenbits=ee.bits,Q){e.msg="invalid code lengths set",a.mode=D;break}a.have=0,a.mode=16198;case 16198:for(;a.have<a.nlen+a.ndist;){for(;V=a.lencode[B&(1<<a.lenbits)-1],j=V>>>24,Y=V>>>16&255,G=65535&V,!(j<=C);){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}if(G<16)B>>>=j,C-=j,a.lens[a.have++]=G;else{if(16===G){for(te=j+2;C<te;){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}if(B>>>=j,C-=j,0===a.have){e.msg="invalid bit length repeat",a.mode=D;break}J=a.lens[a.have-1],L=3+(3&B),B>>>=2,C-=2}else if(17===G){for(te=j+3;C<te;){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}B>>>=j,C-=j,J=0,L=3+(7&B),B>>>=3,C-=3}else{for(te=j+7;C<te;){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}B>>>=j,C-=j,J=0,L=11+(127&B),B>>>=7,C-=7}if(a.have+L>a.nlen+a.ndist){e.msg="invalid bit length repeat",a.mode=D;break}for(;L--;)a.lens[a.have++]=J}}if(a.mode===D)break;if(0===a.lens[256]){e.msg="invalid code -- missing end-of-block",a.mode=D;break}if(a.lenbits=9,ee={bits:a.lenbits},Q=c(1,a.lens,0,a.nlen,a.lencode,0,a.work,ee),a.lenbits=ee.bits,Q){e.msg="invalid literal/lengths set",a.mode=D;break}if(a.distbits=6,a.distcode=a.distdyn,ee={bits:a.distbits},Q=c(2,a.lens,a.nlen,a.ndist,a.distcode,0,a.work,ee),a.distbits=ee.bits,Q){e.msg="invalid distances set",a.mode=D;break}if(a.mode=T,i===b)break e;case T:a.mode=O;case O:if(f>=6&&h>=258){e.next_out=d,e.avail_out=h,e.next_in=l,e.avail_in=f,a.hold=B,a.bits=C,r(e,F),d=e.next_out,s=e.output,h=e.avail_out,l=e.next_in,o=e.input,f=e.avail_in,B=a.hold,C=a.bits,a.mode===A&&(a.back=-1);break}for(a.back=0;V=a.lencode[B&(1<<a.lenbits)-1],j=V>>>24,Y=V>>>16&255,G=65535&V,!(j<=C);){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}if(Y&&0==(240&Y)){for(X=j,W=Y,q=G;V=a.lencode[q+((B&(1<<X+W)-1)>>X)],j=V>>>24,Y=V>>>16&255,G=65535&V,!(X+j<=C);){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}B>>>=X,C-=X,a.back+=X}if(B>>>=j,C-=j,a.back+=j,a.length=G,0===Y){a.mode=16205;break}if(32&Y){a.back=-1,a.mode=A;break}if(64&Y){e.msg="invalid literal/length code",a.mode=D;break}a.extra=15&Y,a.mode=16201;case 16201:if(a.extra){for(te=a.extra;C<te;){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}a.length+=B&(1<<a.extra)-1,B>>>=a.extra,C-=a.extra,a.back+=a.extra}a.was=a.length,a.mode=16202;case 16202:for(;V=a.distcode[B&(1<<a.distbits)-1],j=V>>>24,Y=V>>>16&255,G=65535&V,!(j<=C);){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}if(0==(240&Y)){for(X=j,W=Y,q=G;V=a.distcode[q+((B&(1<<X+W)-1)>>X)],j=V>>>24,Y=V>>>16&255,G=65535&V,!(X+j<=C);){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}B>>>=X,C-=X,a.back+=X}if(B>>>=j,C-=j,a.back+=j,64&Y){e.msg="invalid distance code",a.mode=D;break}a.offset=G,a.extra=15&Y,a.mode=16203;case 16203:if(a.extra){for(te=a.extra;C<te;){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}a.offset+=B&(1<<a.extra)-1,B>>>=a.extra,C-=a.extra,a.back+=a.extra}if(a.offset>a.dmax){e.msg="invalid distance too far back",a.mode=D;break}a.mode=16204;case 16204:if(0===h)break e;if(L=F-h,a.offset>L){if(L=a.offset-L,L>a.whave&&a.sane){e.msg="invalid distance too far back",a.mode=D;break}L>a.wnext?(L-=a.wnext,M=a.wsize-L):M=a.wnext-L,L>a.length&&(L=a.length),H=a.window}else H=s,M=d-a.offset,L=a.length;L>h&&(L=h),h-=L,a.length-=L;do{s[d++]=H[M++]}while(--L);0===a.length&&(a.mode=O);break;case 16205:if(0===h)break e;s[d++]=a.length,h--,a.mode=O;break;case U:if(a.wrap){for(;C<32;){if(0===f)break e;f--,B|=o[l++]<<C,C+=8}if(F-=h,e.total_out+=F,a.total+=F,4&a.wrap&&F&&(e.adler=a.check=a.flags?n(a.check,s,F,d-F):t(a.check,s,F,d-F)),F=h,4&a.wrap&&(a.flags?B:I(B))!==a.check){e.msg="incorrect data check",a.mode=D;break}B=0,C=0}a.mode=16207;case 16207:if(a.wrap&&a.flags){for(;C<32;){if(0===f)break e;f--,B+=o[l++]<<C,C+=8}if(4&a.wrap&&B!==(4294967295&a.total)){e.msg="incorrect length check",a.mode=D;break}B=0,C=0}a.mode=16208;case 16208:Q=k;break e;case D:Q=p;break e;case 16210:return v;default:return g}return e.next_out=d,e.avail_out=h,e.next_in=l,e.avail_in=f,a.hold=B,a.bits=C,(a.wsize||F!==e.avail_out&&a.mode<D&&(a.mode<U||i!==u))&&P(e,e.output,e.next_out,F-e.avail_out),z-=e.avail_in,F-=e.avail_out,e.total_in+=z,e.total_out+=F,a.total+=F,4&a.wrap&&F&&(e.adler=a.check=a.flags?n(a.check,s,F,e.next_out-F):t(a.check,s,F,e.next_out-F)),e.data_type=a.bits+(a.last?64:0)+(a.mode===A?128:0)+(a.mode===T||a.mode===S?256:0),(0===z&&0===F||i===u)&&Q===m&&(Q=x),Q},inflateEnd:e=>{if(N(e))return g;let t=e.state;return t.window&&(t.window=null),e.state=null,m},inflateGetHeader:(e,t)=>{if(N(e))return g;const i=e.state;return 0==(2&i.wrap)?g:(i.head=t,t.done=!1,m)},inflateSetDictionary:(e,i)=>{const n=i.length;let a,r,o;return N(e)?g:(a=e.state,0!==a.wrap&&a.mode!==R?g:a.mode===R&&(r=1,r=t(r,i,n,0),r!==a.check)?p:(o=P(e,i,n,n),o?(a.mode=16210,v):(a.havedict=1,m)))},inflateInfo:"pako inflate (from Nodeca project)"};const G=(e,t)=>Object.prototype.hasOwnProperty.call(e,t);var X=function(e){const t=Array.prototype.slice.call(arguments,1);for(;t.length;){const i=t.shift();if(i){if("object"!=typeof i)throw new TypeError(i+"must be non-object");for(const t in i)G(i,t)&&(e[t]=i[t])}}return e},W=e=>{let t=0;for(let i=0,n=e.length;i<n;i++)t+=e[i].length;const i=new Uint8Array(t);for(let t=0,n=0,a=e.length;t<a;t++){let a=e[t];i.set(a,n),n+=a.length}return i};let q=!0;try{String.fromCharCode.apply(null,new Uint8Array(1))}catch(e){q=!1}const J=new Uint8Array(256);for(let e=0;e<256;e++)J[e]=e>=252?6:e>=248?5:e>=240?4:e>=224?3:e>=192?2:1;J[254]=J[254]=1;var Q=e=>{if("function"==typeof TextEncoder&&TextEncoder.prototype.encode)return(new TextEncoder).encode(e);let t,i,n,a,r,o=e.length,s=0;for(a=0;a<o;a++)i=e.charCodeAt(a),55296==(64512&i)&&a+1<o&&(n=e.charCodeAt(a+1),56320==(64512&n)&&(i=65536+(i-55296<<10)+(n-56320),a++)),s+=i<128?1:i<2048?2:i<65536?3:4;for(t=new Uint8Array(s),r=0,a=0;r<s;a++)i=e.charCodeAt(a),55296==(64512&i)&&a+1<o&&(n=e.charCodeAt(a+1),56320==(64512&n)&&(i=65536+(i-55296<<10)+(n-56320),a++)),i<128?t[r++]=i:i<2048?(t[r++]=192|i>>>6,t[r++]=128|63&i):i<65536?(t[r++]=224|i>>>12,t[r++]=128|i>>>6&63,t[r++]=128|63&i):(t[r++]=240|i>>>18,t[r++]=128|i>>>12&63,t[r++]=128|i>>>6&63,t[r++]=128|63&i);return t},V=(e,t)=>{const i=t||e.length;if("function"==typeof TextDecoder&&TextDecoder.prototype.decode)return(new TextDecoder).decode(e.subarray(0,t));let n,a;const r=new Array(2*i);for(a=0,n=0;n<i;){let t=e[n++];if(t<128){r[a++]=t;continue}let o=J[t];if(o>4)r[a++]=65533,n+=o-1;else{for(t&=2===o?31:3===o?15:7;o>1&&n<i;)t=t<<6|63&e[n++],o--;o>1?r[a++]=65533:t<65536?r[a++]=t:(t-=65536,r[a++]=55296|t>>10&1023,r[a++]=56320|1023&t)}}return((e,t)=>{if(t<65534&&e.subarray&&q)return String.fromCharCode.apply(null,e.length===t?e:e.subarray(0,t));let i="";for(let n=0;n<t;n++)i+=String.fromCharCode(e[n]);return i})(r,a)},$=(e,t)=>{(t=t||e.length)>e.length&&(t=e.length);let i=t-1;for(;i>=0&&128==(192&e[i]);)i--;return i<0||0===i?t:i+J[e[i]]>t?i:t},ee={2:"need dictionary",1:"stream end",0:"","-1":"file error","-2":"stream error","-3":"data error","-4":"insufficient memory","-5":"buffer error","-6":"incompatible version"};var te=function(){this.input=null,this.next_in=0,this.avail_in=0,this.total_in=0,this.output=null,this.next_out=0,this.avail_out=0,this.total_out=0,this.msg="",this.state=null,this.data_type=2,this.adler=0};var ie=function(){this.text=0,this.time=0,this.xflags=0,this.os=0,this.extra=null,this.extra_len=0,this.name="",this.comment="",this.hcrc=0,this.done=!1};const ne=Object.prototype.toString,{Z_NO_FLUSH:ae,Z_FINISH:re,Z_OK:oe,Z_STREAM_END:se,Z_NEED_DICT:le,Z_STREAM_ERROR:de,Z_DATA_ERROR:fe,Z_MEM_ERROR:ce}=h;function he(e){this.options=X({chunkSize:65536,windowBits:15,to:""},e||{});const t=this.options;t.raw&&t.windowBits>=0&&t.windowBits<16&&(t.windowBits=-t.windowBits,0===t.windowBits&&(t.windowBits=-15)),!(t.windowBits>=0&&t.windowBits<16)||e&&e.windowBits||(t.windowBits+=32),t.windowBits>15&&t.windowBits<48&&0==(15&t.windowBits)&&(t.windowBits|=15),this.err=0,this.msg="",this.ended=!1,this.chunks=[],this.strm=new te,this.strm.avail_out=0;let i=Y.inflateInit2(this.strm,t.windowBits);if(i!==oe)throw new Error(ee[i]);if(this.header=new ie,Y.inflateGetHeader(this.strm,this.header),t.dictionary&&("string"==typeof t.dictionary?t.dictionary=Q(t.dictionary):"[object ArrayBuffer]"===ne.call(t.dictionary)&&(t.dictionary=new Uint8Array(t.dictionary)),t.raw&&(i=Y.inflateSetDictionary(this.strm,t.dictionary),i!==oe)))throw new Error(ee[i])}function ue(e,t){const i=new he(t);if(i.push(e),i.err)throw i.msg||ee[i.err];return i.result}he.prototype.push=function(e,t){const i=this.strm,n=this.options.chunkSize,a=this.options.dictionary;let r,o,s;if(this.ended)return!1;for(o=t===~~t?t:!0===t?re:ae,"[object ArrayBuffer]"===ne.call(e)?i.input=new Uint8Array(e):i.input=e,i.next_in=0,i.avail_in=i.input.length;;){for(0===i.avail_out&&(i.output=new Uint8Array(n),i.next_out=0,i.avail_out=n),r=Y.inflate(i,o),r===le&&a&&(r=Y.inflateSetDictionary(i,a),r===oe?r=Y.inflate(i,o):r===fe&&(r=le));i.avail_in>0&&r===se&&i.state.wrap>0&&0!==e[i.next_in];)Y.inflateReset(i),r=Y.inflate(i,o);switch(r){case de:case fe:case le:case ce:return this.onEnd(r),this.ended=!0,!1}if(s=i.avail_out,i.next_out&&(0===i.avail_out||r===se))if("string"===this.options.to){let e=$(i.output,i.next_out),t=i.next_out-e,a=V(i.output,e);i.next_out=t,i.avail_out=n-t,t&&i.output.set(i.output.subarray(e,e+t),0),this.onData(a)}else this.onData(i.output.length===i.next_out?i.output:i.output.subarray(0,i.next_out));if(r!==oe||0!==s){if(r===se)return r=Y.inflateEnd(this.strm),this.onEnd(r),this.ended=!0,!0;if(0===i.avail_in)break}}return!0},he.prototype.onData=function(e){this.chunks.push(e)},he.prototype.onEnd=function(e){e===oe&&("string"===this.options.to?this.result=this.chunks.join(""):this.result=W(this.chunks)),this.chunks=[],this.err=e,this.msg=this.strm.msg};var we=he,be=ue,me=function(e,t){return(t=t||{}).raw=!0,ue(e,t)},ke=ue,_e=h,ge={Inflate:we,inflate:be,inflateRaw:me,ungzip:ke,constants:_e};e.Inflate=we,e.constants=_e,e.default=ge,e.inflate=be,e.inflateRaw=me,e.ungzip=ke,Object.defineProperty(e,"__esModule",{value:!0})}));
+</script>
+<script id="dataBlob" type="application/octet-stream">__DATA__</script>
+<script>
+(function(){
+"use strict";
+const MS=["Jan","Feb","Mar","Apr","Mai","Jūn","Jūl","Aug","Sep","Okt","Nov","Dec"];
+const MF=["janvāris","februāris","marts","aprīlis","maijs","jūnijs","jūlijs","augusts","septembris","oktobris","novembris","decembris"];
+const REG={RIG:'Rīga',KUR:'Kurzeme',ZEM:'Zemgale',LAT:'Latgale'};
+const RORD=['RIG','KUR','ZEM','LAT'];
+const MAN={RFF:'Rīgas Farmaceitiskā Fabrika',SIL:'Silvanols'};
+const MAN_S={RFF:'RFF',SIL:'Silvanols'};
+const ALL12=[0,1,2,3,4,5,6,7,8,9,10,11];
+const $=id=>document.getElementById(id);
+const STAR='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>';
+
+/* ---------- formatting ---------- */
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+function fInt(n){n=Math.round(n||0);return (n<0?'−':'')+grp(String(Math.abs(n)));}
+function fEur(n){n=n||0;const [i,d]=Math.abs(n).toFixed(2).split('.');return (n<0?'−':'')+grp(i)+','+d+' €';}
+function fEur0(n){return fInt(n)+' €';}
+function fK(n){const a=Math.abs(n);if(a>=1e6)return (n/1e6).toFixed(a>=1e7?0:1).replace('.',',')+' M';if(a>=1e3)return Math.round(n/1e3)+' k';return String(Math.round(n));}
+function fPct(p){return (p>0?'+':p<0?'−':'')+Math.abs(p).toFixed(Math.abs(p)>=100?0:1).replace('.',',')+'%';}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[“”„"'«»]/g,'');}
+function delta(c,p){ if(!HASPREV()) return null; if(!p) return c>0?'new':null; return (c-p)/Math.abs(p)*100; }
+function dpHtml(dl){ if(dl===null) return ''; if(dl==='new') return '<span class="dp new">jauns</span>';
+  if(Math.abs(dl)<0.05) return '<span class="dp zero">0%</span>';
+  if(dl>=1000) return '<span class="dp up">▲ >999%</span>';
+  return `<span class="dp ${dl>0?'up':'down'}">${dl>0?'▲':'▼'} ${fPct(dl).replace(/^[+−]/,'')}</span>`; }
+
+/* ---------- storage ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('rss_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('rss_'+k,JSON.stringify(v));}catch(e){}}};
+let FAV=new Set(store.get('fav',[]));
+let RECENT=store.get('recent',[]);
+
+/* ---------- data ---------- */
+async function loadData(){
+  const b64=$('dataBlob').textContent.trim(); const bin=atob(b64); const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  if(window.DecompressionStream){
+    const st=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return JSON.parse(new TextDecoder('utf-8').decode(await new Response(st).arrayBuffer()));
+  }
+  return JSON.parse(window.pako.ungzip(bytes,{to:'string'}));
+}
+let D,CL,CBY,Y,MAXY,UPTO;
+const CYM={ALL:{},RFF:{},SIL:{}}, GYM={ALL:{},RFF:{},SIL:{}}, RYM={ALL:{},RFF:{},SIL:{}};
+let PRODS=[], PKEY=new Map();
+const z12=()=>ALL12.map(()=>[0,0]);
+function addYM(t,ym){ for(const y in ym){ if(!t[y]) t[y]=z12(); const a=ym[y],b=t[y]; for(let m=0;m<12;m++){b[m][0]+=a[m][0];b[m][1]+=a[m][1];} } }
+
+function prep(){
+  CL=D.clients; CBY=new Map(CL.map(c=>[c.id,c]));
+  const ys=new Set(); Object.values(D.overview).forEach(o=>Object.keys(o).forEach(y=>ys.add(y)));
+  Y=[...ys].sort(); MAXY=Y[Y.length-1];
+  for(const mk in RYM) RORD.forEach(r=>RYM[mk][r]={});
+  CL.forEach(c=>{
+    const ov=D.overview[c.id]||{}; CYM.ALL[c.id]=ov;
+    const mm=D.manuf[c.id]||{};
+    ['RFF','SIL'].forEach(k=>{const o={}; for(const y in mm){ if(mm[y][k]) o[y]=mm[y][k]; } CYM[k][c.id]=o;});
+    for(const mk of ['ALL','RFF','SIL']){ addYM(GYM[mk],CYM[mk][c.id]); if(RYM[mk][c.r]) addYM(RYM[mk][c.r],CYM[mk][c.id]); }
+    (D.products[c.id]||[]).forEach(p=>{
+      const key=p.m+'|'+p.n; let i=PKEY.get(key);
+      if(i===undefined){ i=PRODS.length; PKEY.set(key,i); PRODS.push({i,n:p.n,m:p.m,list:[],ym:{}}); }
+      PRODS[i].list.push([c.id,p.y]); addYM(PRODS[i].ym,p.y);
+    });
+  });
+  UPTO=12; const g=GYM.ALL[MAXY]; if(g){ let last=-1; g.forEach((v,i)=>{if(v[0]||v[1]) last=i;}); UPTO=last+1; }
+}
+
+/* ---------- state ---------- */
+const S={year:null,month:null,manuf:store.get('manuf','ALL'),metric:store.get('metric','s'),
+  region:'ALL',cq:'',csort:'s',pq:'',psort:'s',dTab:'all',dq:'',dsort:'s',dOpen:null,pdTab:'buy',pdRegion:'ALL'};
+let VER=0;
+const HASPREV=()=>S.year!=='ALL' && Y.includes(String(+S.year-1));
+function lim(y){return y===MAXY?UPTO:12;}
+function curR(){ if(S.year==='ALL') return Y.map(y=>[y,ALL12.slice(0,lim(y))]); if(S.month!==null) return [[S.year,[S.month]]]; return [[S.year,ALL12.slice(0,lim(S.year))]]; }
+function prevR(){ if(!HASPREV()) return null; const py=String(+S.year-1); if(S.month!==null) return [[py,[S.month]]]; return [[py,ALL12.slice(0,lim(S.year))]]; }
+function sumR(ym,R){ let d=0,s=0; if(!ym||!R) return [0,0]; for(const [y,ms] of R){ const a=ym[y]; if(!a) continue; for(const m of ms){ d+=a[m][0]; s+=a[m][1]; } } return [d,s]; }
+function periodText(short){
+  if(S.year==='ALL') return `${Y[0]}–${MAXY}`;
+  if(S.month!==null) return `${MF[S.month]} ${S.year}`;
+  const l=lim(S.year); return l<12?`${S.year} (jan–${MS[l-1].toLowerCase()})`:`${S.year}`;
+}
+function prevText(){ if(!HASPREV()) return ''; const py=String(+S.year-1); if(S.month!==null) return `${MF[S.month]} ${py}`; const l=lim(S.year); return l<12?`${py} (jan–${MS[l-1].toLowerCase()})`:py; }
+function manufText(){ return S.manuf==='ALL'?'':' · '+MAN_S[S.manuf]; }
+function prodsForManuf(){ return S.manuf==='ALL'?PRODS:PRODS.filter(p=>p.m===S.manuf); }
+
+/* ---------- cached stats ---------- */
+const cache={};
+function cStats(){
+  if(cache.cv===VER) return cache.c;
+  const R=curR(),P=prevR(),mk=S.manuf;
+  const arr=CL.map(c=>{const ym=CYM[mk][c.id]; const [d,s]=sumR(ym,R); const [pd,ps]=P?sumR(ym,P):[0,0]; return {c,d,s,pd,ps,rk:0,rrk:0};});
+  const sorted=arr.slice().sort((a,b)=>b.s-a.s); sorted.forEach((x,i)=>x.rk=i+1);
+  RORD.forEach(r=>{ sorted.filter(x=>x.c.r===r).forEach((x,i)=>x.rrk=i+1); });
+  const map=new Map(arr.map(x=>[x.c.id,x]));
+  cache.c={arr,sorted,map,active:arr.filter(x=>x.s>0||x.d>0).length,pactive:arr.filter(x=>x.ps>0||x.pd>0).length};
+  cache.cv=VER; return cache.c;
+}
+function pStats(){
+  if(cache.pv===VER) return cache.p;
+  const R=curR(),P=prevR();
+  const arr=prodsForManuf().map(p=>{
+    const [d,s]=sumR(p.ym,R); const [pd,ps]=P?sumR(p.ym,P):[0,0]; let k=0;
+    for(const [cid,ym] of p.list){ const v=sumR(ym,R); if(v[0]||v[1]) k++; }
+    return {p,d,s,pd,ps,k};
+  }).filter(x=>x.d||x.s||x.pd||x.ps);
+  cache.p={arr}; cache.pv=VER; return cache.p;
+}
+
+/* ---------- charts ---------- */
+function niceMax(v){ if(v<=0) return 1; const e=Math.pow(10,Math.floor(Math.log10(v))); for(const f of [1,1.2,1.5,2,2.5,3,4,5,6,8,10]) if(f*e>=v) return f*e; return 10*e; }
+function color(){ return S.manuf==='RFF'?'var(--rff)':S.manuf==='SIL'?'var(--sil)':'var(--accent)'; }
+function series(ym){
+  const mi=S.metric==='s'?1:0;
+  if(S.year==='ALL'){
+    const cur=Y.map(y=>sumR(ym,[[y,ALL12.slice(0,lim(y))]]));
+    return {mode:'years',labels:Y,cur,prev:null,mi,sel:null};
+  }
+  const py=String(+S.year-1), l=lim(S.year), a=(ym&&ym[S.year])||z12();
+  const cur=ALL12.map(m=>m<l?a[m]:null);
+  const prev=HASPREV()?ALL12.map(m=>((ym&&ym[py])||z12())[m]):null;
+  return {mode:'months',labels:MS,cur,prev,mi,sel:S.month};
+}
+function drawChart(host,capEl,ym,o){
+  o=o||{};
+  const sr=series(ym), n=sr.labels.length, mi=sr.mi;
+  const W=Math.max(260,host.clientWidth||320), H=o.h||(W<500?170:210);
+  const padL=38,padR=6,padT=10,padB=22, iw=W-padL-padR, ih=H-padT-padB;
+  const vals=[]; sr.cur.forEach(v=>v&&vals.push(v[mi])); if(sr.prev) sr.prev.forEach(v=>vals.push(v[mi]));
+  const max=niceMax(Math.max(1,...vals)); const yv=v=>padT+ih-(v/max)*ih;
+  const bw=iw/n, bwi=Math.min(bw*0.62,44);
+  let s=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Pārdošanas grafiks">`;
+  for(let t=0;t<=4;t++){ const v=max*t/4, y=yv(v); s+=`<line class="gl" x1="${padL}" x2="${W-padR}" y1="${y}" y2="${y}"/><text class="gt" x="${padL-6}" y="${y+3.5}" text-anchor="end">${fK(v)}</text>`; }
+  sr.cur.forEach((v,i)=>{ if(!v) return; const x=padL+i*bw+(bw-bwi)/2, val=v[mi], h=Math.max(val>0?2:0,(val/max)*ih), y=padT+ih-h;
+    const dim=sr.sel!==null&&sr.sel!==i?' dim':''; const r=Math.min(4,bwi/2,h);
+    s+=`<path class="b${dim}" fill="${color()}" d="M${x},${y+h}V${y+r}q0,-${r} ${r},-${r}h${bwi-2*r}q${r},0 ${r},${r}V${y+h}z"/>`; });
+  if(sr.prev){ const pts=sr.prev.map((v,i)=>[padL+i*bw+bw/2,yv(v[mi])]); s+=`<polyline class="pl" points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/>`; pts.forEach(p=>s+=`<circle class="pd" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6"/>`); }
+  sr.labels.forEach((lb,i)=>{ s+=`<text class="xt${sr.sel===i?' on':''}" x="${padL+i*bw+bw/2}" y="${H-6}" text-anchor="middle">${lb}</text>`; });
+  sr.labels.forEach((lb,i)=>{ if(sr.mode==='months'&&!sr.cur[i]) return; s+=`<rect class="hit" data-i="${i}" x="${padL+i*bw}" y="0" width="${bw}" height="${H}"/>`; });
+  s+='</svg>'; host.innerHTML=s;
+  const capDefault=()=>{
+    if(sr.sel!==null) return capFor(sr.sel);
+    const lg=`<span class="legend"><span><i style="background:${color()}"></i>${sr.mode==='years'?'gadi':S.year}</span>${sr.prev?`<span><i class="ln"></i>${+S.year-1}</span>`:''}</span>`;
+    return lg+`<span>${sr.mode==='years'?'Pieskaries gadam, lai to atvērtu.':'Pieskaries mēnesim, lai atlasītu tikai to.'}</span>`;
+  };
+  function capFor(i){
+    const v=sr.cur[i]; if(!v) return '';
+    let t=`<b>${sr.mode==='years'?sr.labels[i]:MF[i]+' '+S.year}</b><span>${fEur0(v[1])}</span><span>${fInt(v[0])} gab.</span>`;
+    if(sr.prev){ const p=sr.prev[i]; t+=`<span>pērn ${fEur0(p[1])}</span>${dpHtml(p[1]?(v[1]-p[1])/p[1]*100:(v[1]>0?'new':null))}`; }
+    if(sr.sel===i) t+=`<button class="link" data-clearmonth>Rādīt visu gadu</button>`;
+    return t;
+  }
+  capEl.innerHTML=capDefault();
+  host.querySelectorAll('.hit').forEach(r=>{
+    const i=+r.dataset.i;
+    r.addEventListener('mouseenter',()=>{capEl.innerHTML=capFor(i);});
+    r.addEventListener('mouseleave',()=>{capEl.innerHTML=capDefault();});
+    r.addEventListener('click',()=>{
+      if(o.onPick){ o.onPick(i,sr); return; }
+      if(sr.mode==='years'){ S.year=Y[i]; S.month=null; } else { S.month=(S.month===i)?null:i; }
+      filtersChanged();
+    });
+  });
+}
+function spark(ym){
+  const mi=S.metric==='s'?1:0; let v=[];
+  if(S.year==='ALL') Y.forEach(y=>{const a=ym&&ym[y]; for(let m=0;m<lim(y);m++) v.push(a?a[m][mi]:0);});
+  else { const a=ym&&ym[S.year]; for(let m=0;m<lim(S.year);m++) v.push(a?a[m][mi]:0); }
+  if(v.length<2) return '';
+  const W=64,H=26,max=Math.max(...v,1),st=W/(v.length-1);
+  const pts=v.map((x,i)=>[i*st,H-2-(x/max)*(H-5)]);
+  const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('');
+  const last=pts[pts.length-1];
+  return `<svg class="spk" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path class="a" d="${d}L${W},${H}L0,${H}z"/><path class="l" d="${d}"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2"/></svg>`;
+}
+
+/* ---------- row renderers ---------- */
+function clientRow(x,opt){
+  opt=opt||{}; const c=x.c, fav=FAV.has(c.id);
+  const val=opt.val!==undefined?opt.val:fEur0(x.s);
+  return `<div class="row" data-go="aptieka-${c.id}" tabindex="0" role="link">
+    ${opt.rank?`<span class="rk">${opt.rank}</span>`:''}
+    ${opt.nostar?'':`<button class="star${fav?' on':''}" data-star="${c.id}" aria-label="${fav?'Noņemt no izlases':'Pievienot izlasei'}">${STAR}</button>`}
+    <div class="mn"><div class="t">${esc(c.n)}</div><div class="s">${REG[c.r]||''} · ${esc(c.a||'')}</div></div>
+    ${opt.spark?spark(CYM[S.manuf][c.id]):''}
+    <div class="nm"><div class="v">${val}</div><div class="s">${opt.sub!==undefined?opt.sub:fInt(x.d)+' gab.'} ${dpHtml(delta(x.s,x.ps))}</div></div>
+  </div>`;
+}
+function prodRow(x,opt){
+  opt=opt||{};
+  return `<div class="row" data-go="produkts-${x.p.i}" tabindex="0" role="link">
+    ${opt.rank?`<span class="rk">${opt.rank}</span>`:''}
+    <div class="mn"><div class="t">${esc(x.p.n)}</div><div class="s"><span class="chip ${x.p.m}">${MAN_S[x.p.m]}</span> ${x.k} aptiekas</div></div>
+    ${opt.spark?spark(x.p.ym):''}
+    <div class="nm"><div class="v">${fEur0(x.s)}</div><div class="s">${fInt(x.d)} gab. ${dpHtml(delta(x.s,x.ps))}</div></div>
+  </div>`;
+}
+function kpi(l,v,c){ return `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="c">${c||'&nbsp;'}</div></div>`; }
+function kpiDelta(c,p,fmt){ if(!HASPREV()) return ''; return `${dpHtml(delta(c,p))}<span>pērn ${fmt(p)}</span>`; }
+function sortArr(a,key){
+  const f={s:(x,y)=>y.s-x.s,d:(x,y)=>y.d-x.d,ds:(x,y)=>(y.s-y.ps)-(x.s-x.ps),dsn:(x,y)=>(x.s-x.ps)-(y.s-y.ps),k:(x,y)=>y.k-x.k,
+    n:(x,y)=>(x.c?x.c.n:x.p?x.p.n:x.n).localeCompare(y.c?y.c.n:y.p?y.p.n:y.n,'lv')}[key]||((x,y)=>y.s-x.s);
+  return a.slice().sort(f);
+}
+function barRows(items,tot,clickable){
+  return items.map(it=>{ const pct=tot>0?it.s/tot*100:0;
+    return `<${clickable?'button':'div'} class="bar-row${clickable?' clk':''}" ${it.attr||''}>
+      <span class="n">${it.label}<small>${it.small||''}</small></span><span class="v">${fEur0(it.s)}</span>
+      <span class="tr"><div style="width:${Math.max(1,pct).toFixed(1)}%;background:${it.color||color()}"></div></span>
+      <span class="m"><span>${pct.toFixed(1).replace('.',',')}% no kopējā</span><span>${fInt(it.d)} gab.</span>${dpHtml(delta(it.s,it.ps))}</span>
+    </${clickable?'button':'div'}>`; }).join('');
+}
+
+/* ---------- filters UI ---------- */
+function renderFilters(){
+  $('fYear').innerHTML=[...Y,'ALL'].map(y=>`<button class="${S.year===y?'on':''}" data-year="${y}">${y==='ALL'?'Visi gadi':y}</button>`).join('');
+  const fm=$('fMonth'); const l=S.year==='ALL'?12:lim(S.year);
+  fm.innerHTML=`<option value="">${S.year==='ALL'?'Visi mēneši':'Viss gads'}</option>`+ALL12.slice(0,l).map(m=>`<option value="${m}">${MF[m].charAt(0).toUpperCase()+MF[m].slice(1)}</option>`).join('');
+  fm.value=S.month===null?'':String(S.month); fm.disabled=S.year==='ALL';
+  $('fManuf').innerHTML=[['ALL','Visi ražotāji'],['RFF','RFF'],['SIL','Silvanols']].map(([k,t])=>`<button class="${S.manuf===k?'on '+k.toLowerCase():''}" data-manuf="${k}">${t}</button>`).join('');
+  let pn=`Periods: <b>${periodText()}</b>${manufText()}`;
+  if(HASPREV()) pn+=` · salīdzinot ar ${prevText()}`;
+  if(S.year===MAXY && (S.month===null||S.month===UPTO-1) && UPTO<12) pn+=` · ${MF[UPTO-1]} vēl nav noslēgts`;
+  $('periodNote').innerHTML=pn;
+  document.querySelectorAll('[data-metric]').forEach(el=>{ el.innerHTML=`<button class="${S.metric==='s'?'on':''}" data-m="s">€</button><button class="${S.metric==='d'?'on':''}" data-m="d">gab.</button>`; });
+}
+function filtersChanged(){
+  VER++; store.set('manuf',S.manuf); store.set('metric',S.metric);
+  renderFilters(); renderCurrent(true);
+}
+
+/* ---------- views ---------- */
+const VIEWS=['parskats','aptiekas','produkti','izlase','aptieka','produkts'];
+let CUR={view:null,key:null}; const rendered={}; const scrollPos={};
+function show(view){
+  VIEWS.forEach(v=>$('v-'+v).classList.toggle('on',v===view));
+  const tab=view==='aptieka'?'aptiekas':view==='produkts'?'produkti':view;
+  document.querySelectorAll('[data-tab]').forEach(a=>a.classList.toggle('on',a.dataset.tab===tab));
+}
+/* navigation: in-page state; the URL hash is only mirrored when the host allows it */
+let CURH=null, STACK=[], PUSHED=0;
+function readHash(){ try{ return decodeURIComponent((location.hash||'').slice(1)); }catch(e){ return ''; } }
+function nav(h){ if(!h||h===CURH) return; STACK.push(CURH); try{ history.pushState({h},'','#'+h); PUSHED++; }catch(e){} route(h); }
+function goBack(parent){
+  const before=CURH, prev=STACK.pop()||parent;
+  if(PUSHED>0){ PUSHED--; try{ history.back(); }catch(e){} setTimeout(()=>{ if(CURH===before) route(prev); },300); }
+  else { try{ history.replaceState({h:prev},'','#'+prev); }catch(e){} route(prev); }
+}
+window.addEventListener('popstate',()=>{ const h=readHash()||'parskats'; if(h!==CURH){ if(PUSHED>0) PUSHED--; if(STACK.length) STACK.pop(); route(h); } });
+window.addEventListener('hashchange',()=>{ const h=readHash()||'parskats'; if(h!==CURH){ STACK.push(CURH); route(h); } });
+function route(h0){
+  const h=h0||'parskats'; let m, view, key; CURH=h;
+  if((m=h.match(/^aptieka-(\d+)$/)) && CBY.has(m[1])){ view='aptieka'; key=m[1]; }
+  else if((m=h.match(/^produkts-(\d+)$/)) && PRODS[+m[1]]){ view='produkts'; key=+m[1]; }
+  else if(['parskats','aptiekas','produkti','izlase'].includes(h)){ view=h; key=null; }
+  else { view='parskats'; key=null; }
+  if(CUR.view) scrollPos[CUR.view+'|'+CUR.key]=window.scrollY;
+  const changed=CUR.view!==view||CUR.key!==key;
+  if(view==='aptieka' && CUR.key!==key){ S.dTab='all'; S.dq=''; S.dOpen=null; $('dSearch').value=''; addRecent(key); }
+  if(view==='produkts' && CUR.key!==key){ S.pdTab='buy'; S.pdRegion='ALL'; }
+  CUR={view,key}; show(view); renderCurrent(false);
+  if(changed){ const sp=scrollPos[view+'|'+key]; window.scrollTo(0, (view==='aptieka'||view==='produkts')&&sp===undefined?0:(sp||0)); }
+}
+function renderCurrent(force){
+  const sig=VER+'|'+CUR.key+'|'+FAVSIG;
+  if(!force && rendered[CUR.view]===sig) return;
+  rendered[CUR.view]=sig;
+  ({parskats:rOverview,aptiekas:rClients,produkti:rProducts,izlase:rFav,aptieka:rClient,produkts:rProduct})[CUR.view](CUR.key);
+}
+let FAVSIG=0;
+
+/* overview */
+function rOverview(){
+  const R=curR(),P=prevR(),g=GYM[S.manuf];
+  const [d,s]=sumR(g,R), [pd,ps]=P?sumR(g,P):[0,0]; const cs=cStats();
+  $('ovKpis').innerHTML=kpi('Summa, CIP',fEur(s),kpiDelta(s,ps,fEur0))+kpi('Daudzums',fInt(d)+' gab.',kpiDelta(d,pd,v=>fInt(v)+' gab.'))
+    +kpi('Aptiekas ar pirkumiem',fInt(cs.active)+` <small style="font-size:13px;color:var(--faint);font-weight:500">no ${fInt(CL.length)}</small>`,kpiDelta(cs.active,cs.pactive,fInt))
+    +kpi('Vidēji uz aptieku',fEur0(cs.active?s/cs.active:0),HASPREV()?kpiDelta(cs.active?s/cs.active:0,cs.pactive?ps/cs.pactive:0,fEur0):'');
+  $('ovChartTitle').textContent=S.year==='ALL'?'Pa gadiem':`Pa mēnešiem · ${S.year}`;
+  drawChart($('ovChart'),$('ovCap'),g);
+  const regs=RORD.map(r=>{const ym=RYM[S.manuf][r]; const [d,s]=sumR(ym,R), [pd,ps]=P?sumR(ym,P):[0,0]; const n=CL.filter(c=>c.r===r).length;
+    return {label:REG[r],small:n+' aptiekas',s,d,ps,pd,attr:`data-region="${r}"`};});
+  $('ovRegions').innerHTML=barRows(regs,regs.reduce((a,b)=>a+b.s,0),true);
+  $('ovManufCard').style.display=S.manuf==='ALL'?'':'none';
+  if(S.manuf==='ALL'){
+    const ms=['RFF','SIL'].map(k=>{const [d,s]=sumR(GYM[k],R),[pd,ps]=P?sumR(GYM[k],P):[0,0]; return {label:MAN[k],s,d,ps,pd,color:`var(--${k.toLowerCase()})`,attr:`data-manuf="${k}"`};}).sort((a,b)=>b.s-a.s);
+    $('ovManuf').innerHTML=barRows(ms,ms[0].s+ms[1].s,true);
+  }
+  $('ovMovers').style.display=HASPREV()?'':'none';
+  if(HASPREV()){
+    const byD=cs.arr.filter(x=>x.s!==x.ps).sort((a,b)=>(b.s-b.ps)-(a.s-a.ps));
+    const up=byD.filter(x=>x.s>x.ps).slice(0,6), dn=byD.filter(x=>x.s<x.ps).reverse().slice(0,6);
+    const mv=x=>{const dd=x.s-x.ps; return clientRow(x,{nostar:true,val:`<span style="color:var(--${dd>0?'pos':'neg'})">${dd>0?'+':'−'}${fEur0(Math.abs(dd))}</span>`,sub:fEur0(x.s)});};
+    $('ovUp').innerHTML=up.map(mv).join('')||'<div class="empty">Nav</div>';
+    $('ovDown').innerHTML=dn.map(mv).join('')||'<div class="empty">Nav</div>';
+  }
+  $('ovTopC').innerHTML=cs.sorted.slice(0,8).filter(x=>x.s>0).map((x,i)=>clientRow(x,{rank:i+1,nostar:true})).join('')||'<div class="empty">Šajā periodā nav pārdošanas.</div>';
+  const ps2=sortArr(pStats().arr,'s').slice(0,8).filter(x=>x.s>0);
+  $('ovTopP').innerHTML=ps2.map((x,i)=>prodRow(x,{rank:i+1})).join('')||'<div class="empty">Šajā periodā nav pārdošanas.</div>';
+}
+
+/* pharmacies list */
+let cShown=60, cLast=[];
+function rClients(){
+  const cs=cStats(); const q=norm(S.cq.trim());
+  const cnt={ALL:0}; RORD.forEach(r=>cnt[r]=0);
+  const match=cs.arr.filter(x=>!q||norm(x.c.n).includes(q)||norm(x.c.a).includes(q)||x.c.id===q);
+  match.forEach(x=>{cnt.ALL++; if(cnt[x.c.r]!==undefined) cnt[x.c.r]++;});
+  $('cRegions').innerHTML=['ALL',...RORD].map(r=>`<button class="${S.region===r?'on':''}" data-cregion="${r}">${r==='ALL'?'Visi reģioni':REG[r]}<span class="n">${cnt[r]}</span></button>`).join('');
+  let list=match.filter(x=>S.region==='ALL'||x.c.r===S.region);
+  list=sortArr(list,S.csort); cLast=list;
+  const act=list.filter(x=>x.s>0||x.d>0).length;
+  $('cMeta').textContent=`${fInt(list.length)} aptiekas · ${fInt(act)} ar pirkumiem periodā · ${fEur0(list.reduce((a,x)=>a+x.s,0))}`;
+  cShown=60; drawCList();
+}
+function drawCList(){
+  const list=cLast;
+  $('cList').innerHTML=list.length?list.slice(0,cShown).map(x=>clientRow(x,{spark:true})).join('')+(list.length>cShown?`<button class="more" data-more="c">Rādīt vēl (${fInt(list.length-cShown)})</button>`:''):'<div class="empty">Nekas netika atrasts. Pamēģini citu vārdu vai reģionu.</div>';
+}
+
+/* products list */
+let pShown=60, pLast=[];
+function rProducts(){
+  const q=norm(S.pq.trim()); let list=pStats().arr.filter(x=>!q||norm(x.p.n).includes(q));
+  list=sortArr(list,S.psort); pLast=list;
+  $('pMeta').textContent=`${fInt(list.length)} produkti · ${fEur0(list.reduce((a,x)=>a+x.s,0))}`;
+  pShown=60; drawPList();
+}
+function drawPList(){
+  const list=pLast;
+  $('pList').innerHTML=list.length?list.slice(0,pShown).map(x=>prodRow(x,{spark:true})).join('')+(list.length>pShown?`<button class="more" data-more="p">Rādīt vēl (${fInt(list.length-pShown)})</button>`:''):'<div class="empty">Nav produktu, kas atbilst meklētajam.</div>';
+}
+
+/* favourites */
+function addRecent(id){ RECENT=[id,...RECENT.filter(x=>x!==id)].slice(0,12); store.set('recent',RECENT); }
+function rFav(){
+  const cs=cStats();
+  const f=[...FAV].filter(id=>cs.map.has(id)).map(id=>cs.map.get(id)).sort((a,b)=>b.s-a.s);
+  $('fList').innerHTML=f.length?f.map(x=>clientRow(x,{spark:true})).join(''):'<div class="empty">Vēl nav nevienas aptiekas. Aptieku sarakstā vai kartītē pieskaries ☆, un tā parādīsies šeit.</div>';
+  const r=RECENT.filter(id=>cs.map.has(id)).map(id=>cs.map.get(id));
+  $('rList').innerHTML=r.length?r.map(x=>clientRow(x,{spark:true})).join(''):'<div class="empty">Šeit parādīsies pēdējās atvērtās aptiekas.</div>';
+}
+
+/* pharmacy detail */
+let dLast=[];
+function rClient(id){
+  const c=CBY.get(id), cs=cStats(), x=cs.map.get(id), fav=FAV.has(id);
+  const regN=CL.filter(k=>k.r===c.r).length;
+  const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((c.a||'')+', Latvija');
+  $('dHead').innerHTML=`<div class="mn"><h2>${esc(c.n)}</h2><div class="ad">${esc(c.a||'—')}</div>
+    <div class="tags"><span class="chip reg">${REG[c.r]||'—'}</span><span>Klienta Nr. ${esc(c.id)}</span>${x.s>0?`<span>· #${x.rrk} no ${regN} reģionā · #${x.rk} Latvijā</span>`:''}</div></div>
+    <div class="acts"><a class="btn" href="${maps}" target="_blank" rel="noopener" title="Atvērt Google Maps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Karte</a>
+    <button class="star${fav?' on':''}" data-star="${id}" aria-label="${fav?'Noņemt no izlases':'Pievienot izlasei'}">${STAR}</button></div>`;
+  const R=curR(),P=prevR();
+  const prods=(D.products[id]||[]).filter(p=>S.manuf==='ALL'||p.m===S.manuf).map(p=>{const [d,s]=sumR(p.y,R),[pd,ps]=P?sumR(p.y,P):[0,0]; return {n:p.n,m:p.m,y:p.y,d,s,pd,ps,i:PKEY.get(p.m+'|'+p.n)};}).filter(p=>p.d||p.s||p.pd||p.ps);
+  const curP=prods.filter(p=>p.s||p.d).length;
+  $('dKpis').innerHTML=kpi('Summa, CIP',fEur(x.s),kpiDelta(x.s,x.ps,fEur0))+kpi('Daudzums',fInt(x.d)+' gab.',kpiDelta(x.d,x.pd,v=>fInt(v)+' gab.'))
+    +kpi('Produkti periodā',fInt(curP),HASPREV()?`<span>pērn ${fInt(prods.filter(p=>p.ps||p.pd).length)}</span>`:'')
+    +kpi('Vieta reģionā',x.s>0?`#${x.rrk}`:'—',x.s>0?`<span>no ${regN} · ${REG[c.r]}</span>`:'<span>nav pirkumu periodā</span>');
+  $('dChartTitle').textContent=S.year==='ALL'?'Pa gadiem':`Pa mēnešiem · ${S.year}`;
+  drawChart($('dChart'),$('dCap'),CYM[S.manuf][id]);
+  $('dManufCard').style.display=S.manuf==='ALL'?'':'none';
+  if(S.manuf==='ALL'){
+    const ms=['RFF','SIL'].map(k=>{const ym=CYM[k][id]; const [d,s]=sumR(ym,R),[pd,ps]=P?sumR(ym,P):[0,0]; return {label:MAN[k],s,d,ps,pd,color:`var(--${k.toLowerCase()})`};}).sort((a,b)=>b.s-a.s);
+    $('dManuf').innerHTML=(ms[0].s+ms[1].s)>0?barRows(ms,ms[0].s+ms[1].s,false):'<div class="empty">Šajā periodā nav pārdošanas.</div>';
+  }
+  const grp={all:prods.filter(p=>p.s||p.d)};
+  if(HASPREV()){ grp.up=prods.filter(p=>p.s>p.ps&&(p.s||p.d)); grp.down=prods.filter(p=>p.s<p.ps&&(p.s||p.d)); grp.lost=prods.filter(p=>!p.s&&!p.d&&(p.ps||p.pd)); }
+  if(!grp[S.dTab]) S.dTab='all';
+  const labels={all:'Pērk',up:'Aug',down:'Krīt',lost:'Pērn pirka, tagad nē'};
+  $('dTabs').innerHTML=Object.keys(grp).map(k=>`<button class="${S.dTab===k?'on':''}" data-dtab="${k}">${labels[k]}<span class="n">${grp[k].length}</span></button>`).join('');
+  dLast=grp; drawDProds();
+}
+function drawDProds(){
+  const q=norm(S.dq.trim()); let list=(dLast[S.dTab]||[]).filter(p=>!q||norm(p.n).includes(q));
+  list=sortArr(list,S.dTab==='lost'&&S.dsort==='s'?'dsn':S.dsort);
+  if(S.dTab==='lost') list.sort((a,b)=>b.ps-a.ps);
+  const lost=S.dTab==='lost';
+  $('dProds').innerHTML=list.length?list.map(p=>{
+    const k=p.m+'|'+p.n, open=S.dOpen===k;
+    return `<div class="prow${open?' open':''}"><div class="row" data-dopen="${esc(k)}" tabindex="0" role="button" aria-expanded="${open}">
+      <div class="mn"><div class="t">${esc(p.n)}</div><div class="s"><span class="chip ${p.m}">${MAN_S[p.m]}</span>${lost?` pērn ${fInt(p.pd)} gab.`:''}</div></div>
+      <div class="nm"><div class="v">${lost?`<span style="color:var(--faint)">pērn</span> ${fEur0(p.ps)}`:fEur0(p.s)}</div><div class="s">${lost?'<span class="dp down">0 šogad</span>':fInt(p.d)+' gab. '+dpHtml(delta(p.s,p.ps))}</div></div>
+    </div>${open?`<div class="exp"><div class="chart" data-mini="${esc(k)}"></div><div class="cap" data-minicap="${esc(k)}"></div><button type="button" class="link" data-go="produkts-${p.i}">Produkta pārskats visās aptiekās →</button></div>`:''}</div>`;
+  }).join(''):`<div class="empty">${lost?'Nav produktu, ko aptieka pirka pērn, bet šajā periodā vairs nepērk.':'Nav produktu, kas atbilst filtram.'}</div>`;
+  const op=list.find(p=>p.m+'|'+p.n===S.dOpen);
+  if(op){ const host=$('dProds').querySelector('[data-mini]'); drawChart(host,$('dProds').querySelector('[data-minicap]'),op.y,{h:130,onPick:()=>{}}); }
+}
+
+/* product detail */
+let pdLast={};
+function rProduct(i){
+  const p=PRODS[i], R=curR(), P=prevR();
+  const [d,s]=sumR(p.ym,R),[pd,ps]=P?sumR(p.ym,P):[0,0];
+  const rows=p.list.map(([cid,ym])=>{const [d,s]=sumR(ym,R),[pd,ps]=P?sumR(ym,P):[0,0]; return {c:CBY.get(cid),d,s,pd,ps};}).filter(x=>x.d||x.s||x.pd||x.ps);
+  const buy=rows.filter(x=>x.s||x.d), lost=HASPREV()?rows.filter(x=>!x.s&&!x.d&&(x.ps||x.pd)):[];
+  $('pdHead').innerHTML=`<div class="mn"><h2>${esc(p.n)}</h2><div class="tags"><span class="chip ${p.m}">${MAN[p.m]}</span></div></div>`;
+  $('pdKpis').innerHTML=kpi('Summa, CIP',fEur(s),kpiDelta(s,ps,fEur0))+kpi('Daudzums',fInt(d)+' gab.',kpiDelta(d,pd,v=>fInt(v)+' gab.'))
+    +kpi('Aptiekas, kas pērk',fInt(buy.length),HASPREV()?`<span>pērn ${fInt(rows.filter(x=>x.ps||x.pd).length)}</span>`:'')
+    +kpi('Vid. cena',d?fEur(s/d):'—','<span>CIP par gab.</span>');
+  $('pdChartTitle').textContent=S.year==='ALL'?'Pa gadiem':`Pa mēnešiem · ${S.year}`;
+  drawChart($('pdChart'),$('pdCap'),p.ym);
+  pdLast={buy,lost};
+  if(!HASPREV()) S.pdTab='buy';
+  $('pdTabs').innerHTML=`<button class="${S.pdTab==='buy'?'on':''}" data-pdtab="buy">Pērk<span class="n">${buy.length}</span></button>`+(HASPREV()?`<button class="${S.pdTab==='lost'?'on':''}" data-pdtab="lost">Pārstāja pirkt<span class="n">${lost.length}</span></button>`:'');
+  drawPdList();
+}
+function drawPdList(){
+  const base=pdLast[S.pdTab]||[]; const cnt={ALL:base.length}; RORD.forEach(r=>cnt[r]=base.filter(x=>x.c.r===r).length);
+  $('pdRegions').innerHTML=['ALL',...RORD].map(r=>`<button class="${S.pdRegion===r?'on':''}" data-pdregion="${r}">${r==='ALL'?'Visi reģioni':REG[r]}<span class="n">${cnt[r]}</span></button>`).join('');
+  let list=base.filter(x=>S.pdRegion==='ALL'||x.c.r===S.pdRegion);
+  list=S.pdTab==='lost'?list.sort((a,b)=>b.ps-a.ps):list.sort((a,b)=>b.s-a.s);
+  pdLast.shown=list;
+  $('pdList').innerHTML=list.length?list.map(x=>S.pdTab==='lost'?clientRow(x,{val:`<span style="color:var(--faint)">pērn</span> ${fEur0(x.ps)}`,sub:fInt(x.pd)+' gab.'}):clientRow(x)).join(''):'<div class="empty">Nav aptieku šajā atlasē.</div>';
+}
+
+/* ---------- copy as TSV ---------- */
+function num(n,dec){return (dec?(+n).toFixed(2):String(Math.round(n))).replace('.',',');}
+function copyTSV(lines){
+  const txt=lines.map(r=>r.join('\t')).join('\n');
+  const done=()=>toast('Nokopēts – ielīmē Excel ar Ctrl+V');
+  try{ navigator.clipboard.writeText(txt).then(done,()=>fallbackCopy(txt,done)); }catch(e){ fallbackCopy(txt,done); }
+}
+function fallbackCopy(txt,done){ const t=document.createElement('textarea'); t.value=txt; document.body.appendChild(t); t.select(); try{document.execCommand('copy'); done();}catch(e){toast('Neizdevās nokopēt');} t.remove(); }
+let tT; function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(tT); tT=setTimeout(()=>t.classList.remove('on'),2200); }
+const hdrPrev=()=>HASPREV()?['Pērn daudzums','Pērn summa CIP','Izmaiņa %']:[];
+const valPrev=x=>HASPREV()?[num(x.pd),num(x.ps,1),x.ps?num((x.s-x.ps)/x.ps*100,1):'']:[];
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-go],[data-dopen],a'); if(!t) return;
+  const ds=t.dataset;
+  if(ds.star){ e.preventDefault(); e.stopPropagation(); const id=ds.star; FAV.has(id)?FAV.delete(id):FAV.add(id); store.set('fav',[...FAV]); FAVSIG++;
+    document.querySelectorAll(`[data-star="${id}"]`).forEach(b=>{b.classList.toggle('on',FAV.has(id)); b.setAttribute('aria-label',FAV.has(id)?'Noņemt no izlases':'Pievienot izlasei');});
+    toast(FAV.has(id)?'Pievienots izlasei':'Noņemts no izlases'); rendered[CUR.view]=VER+'|'+CUR.key+'|'+FAVSIG; return; }
+  if(ds.year){ S.year=ds.year; if(S.month!==null && (S.year==='ALL'||S.month>=lim(S.year))) S.month=null; filtersChanged(); return; }
+  if(ds.manuf){ S.manuf=ds.manuf; filtersChanged(); return; }
+  if(ds.m){ S.metric=ds.m; filtersChanged(); return; }
+  if(ds.clearmonth!==undefined){ S.month=null; filtersChanged(); return; }
+  if(ds.region){ S.region=ds.region; S.cq=''; $('cSearch').value=''; $('cSearchBox').classList.remove('has'); rendered.aptiekas=null; if(CURH==='aptiekas') rClients(); else nav('aptiekas'); return; }
+  if(ds.cregion){ S.region=ds.cregion; rClients(); return; }
+  if(ds.more==='c'){ cShown+=100; drawCList(); return; }
+  if(ds.more==='p'){ pShown+=100; drawPList(); return; }
+  if(ds.dtab){ S.dTab=ds.dtab; S.dOpen=null; $('dTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.dtab===S.dTab)); drawDProds(); return; }
+  if(ds.pdtab){ S.pdTab=ds.pdtab; S.pdRegion='ALL'; $('pdTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.pdtab===S.pdTab)); drawPdList(); return; }
+  if(ds.pdregion){ S.pdRegion=ds.pdregion; drawPdList(); return; }
+  if(ds.dopen){ S.dOpen=S.dOpen===ds.dopen?null:ds.dopen; drawDProds(); return; }
+  if(ds.clear){ const i=$(ds.clear); i.value=''; i.dispatchEvent(new Event('input')); i.focus(); return; }
+  if(ds.back){ goBack(ds.back); return; }
+  if(ds.go){ nav(ds.go); return; }
+  if(t.tagName==='A'){ const href=t.getAttribute('href')||''; if(href.charAt(0)==='#'){ e.preventDefault(); nav(href.slice(1)); return; } }
+});
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); nav(b.dataset.go); }));
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const t=e.target.closest('[data-go],[data-dopen]'); if(t && e.target===t){ t.click(); } } });
+
+$('fMonth').addEventListener('change',e=>{ S.month=e.target.value===''?null:+e.target.value; filtersChanged(); });
+function debounce(f,ms){let t;return (...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms);};}
+$('cSearch').addEventListener('input',debounce(e=>{S.cq=e.target.value; $('cSearchBox').classList.toggle('has',!!S.cq); rClients();},120));
+$('pSearch').addEventListener('input',debounce(e=>{S.pq=e.target.value; $('pSearchBox').classList.toggle('has',!!S.pq); rProducts();},120));
+$('dSearch').addEventListener('input',debounce(e=>{S.dq=e.target.value; drawDProds();},100));
+$('cSort').addEventListener('change',e=>{S.csort=e.target.value; rClients();});
+$('pSort').addEventListener('change',e=>{S.psort=e.target.value; rProducts();});
+$('dSort').addEventListener('change',e=>{S.dsort=e.target.value; drawDProds();});
+$('cCopy').addEventListener('click',()=>copyTSV([['Klienta Nr.','Aptieka','Adrese','Reģions','Daudzums','Summa CIP',...hdrPrev()],...cLast.map(x=>[x.c.id,x.c.n,x.c.a,REG[x.c.r]||'',num(x.d),num(x.s,1),...valPrev(x)])]));
+$('pCopy').addEventListener('click',()=>copyTSV([['Produkts','Ražotājs','Aptiekas','Daudzums','Summa CIP',...hdrPrev()],...pLast.map(x=>[x.p.n,MAN_S[x.p.m],x.k,num(x.d),num(x.s,1),...valPrev(x)])]));
+$('dCopy').addEventListener('click',()=>{ const c=CBY.get(CUR.key); copyTSV([['Produkts','Ražotājs','Daudzums','Summa CIP',...hdrPrev()],...(dLast[S.dTab]||[]).map(x=>[x.n,MAN_S[x.m],num(x.d),num(x.s,1),...valPrev(x)])]); });
+$('pdCopy').addEventListener('click',()=>copyTSV([['Klienta Nr.','Aptieka','Adrese','Reģions','Daudzums','Summa CIP',...hdrPrev()],...(pdLast.shown||[]).map(x=>[x.c.id,x.c.n,x.c.a,REG[x.c.r]||'',num(x.d),num(x.s,1),...valPrev(x)])]));
+let lastW=window.innerWidth; window.addEventListener('resize',debounce(()=>{ if(Math.abs(window.innerWidth-lastW)<30) return; lastW=window.innerWidth; renderCurrent(true); },200));
+
+/* ---------- app install / offline ---------- */
+const PWA=__PWA__;
+(function(){
+  if(!PWA) return;
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  try{ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
+  const off=()=>$('offline').classList.toggle('on',!navigator.onLine); window.addEventListener('online',off); window.addEventListener('offline',off); off();
+  if(standalone || store.get('installHidden',false)) return;
+  const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), android=/Android/.test(ua);
+  const box=$('install'), txt=$('installText'), btn=$('installBtn');
+  let deferred=null;
+  if(ios){ txt.innerHTML='<b>Uzstādi kā lietotni</b>Pieskaries <b style="display:inline">Kopīgot</b> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><path d="M12 3v13M7 8l5-5 5 5M5 13v7h14v-7"/></svg> un izvēlies <b style="display:inline">“Pievienot sākuma ekrānam”</b>.'; box.classList.add('on'); }
+  else if(android){ txt.innerHTML='<b>Uzstādi kā lietotni</b>Pārlūka izvēlnē ⋮ izvēlies <b style="display:inline">“Instalēt lietotni”</b> vai <b style="display:inline">“Pievienot sākuma ekrānam”</b>.'; box.classList.add('on'); }
+  window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; txt.innerHTML='<b>Uzstādi kā lietotni</b>Atskaite atvērsies no ikonas sākuma ekrānā un strādās arī bez interneta.'; btn.hidden=false; box.classList.add('on'); });
+  btn.addEventListener('click',async()=>{ if(!deferred) return; deferred.prompt(); try{ await deferred.userChoice; }catch(e){} deferred=null; box.classList.remove('on'); });
+  window.addEventListener('appinstalled',()=>box.classList.remove('on'));
+  $('installX').addEventListener('click',()=>{ box.classList.remove('on'); store.set('installHidden',true); });
+})();
+
+(async function init(){
+  try{
+    D=await loadData(); prep(); S.year=MAXY;
+    $('dataNote').textContent=`RFF · Silvanols · ${Y[0]}–${MAXY} · ${fInt(CL.length)} aptiekas`;
+    $('foot').textContent=`Dati: ${Y[0]}. g. janvāris – ${MAXY}. g. ${MF[UPTO-1]} (daļēji). Summas CIP cenās.`;
+    renderFilters(); route(readHash()); try{ history.replaceState({h:CURH},'','#'+CURH); }catch(e){}
+    $('loading').classList.add('hide');
+  }catch(err){
+    $('loading').innerHTML=`<div style="max-width:300px;text-align:center;line-height:1.5">Neizdevās ielādēt datus.<br><small>${esc(err&&err.message||err)}</small><br><br>Atver lapu jaunākā Chrome, Safari, Edge vai Firefox versijā.</div>`;
+    console.error(err);
+  }
+})();
+})();
+</script>
+</body>
+</html>
