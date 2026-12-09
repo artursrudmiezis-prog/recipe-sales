@@ -440,8 +440,15 @@ a.btn{text-decoration:none}
           <option value="n">Nosaukums A–Z</option>
         </select>
       </div>
+      <div class="selbar" id="dSelTop" style="box-shadow:none;margin-bottom:6px"></div>
       <div class="list" id="dProds"></div>
     </div>
+    <div class="card" id="dSelCard" style="display:none">
+      <div class="card-h"><h2 id="dSelTitle">Atzīmētie produkti šajā aptiekā</h2><span class="sp"></span><div class="seg mtog" data-metric></div></div>
+      <div class="chart" id="dSelChart"></div>
+      <div class="cap" id="dSelCap"></div>
+    </div>
+    <div class="selbar" id="dSelBar"></div>
   </section>
 
   <!-- PRODUCT DETAIL -->
@@ -863,7 +870,7 @@ function drawSelBars(){
     bar.classList.add('on','has');
   } else { bar.classList.remove('on','has'); bar.innerHTML=''; }
 }
-function saveSel(){ PSIG++; if(CUR.view==='produkti') rendered.produkti=VER+'|'+CUR.key+'|'+FAVSIG+'|'+PSIG; store.set('psel',[...PSEL].map(i=>PRODS[i]&&PRODS[i].m+'|'+PRODS[i].n).filter(Boolean)); }
+function saveSel(){ PSIG++; if(CUR.view==='aptieka') rendered.aptieka=VER+'|'+CUR.key+'|'+FAVSIG+'|'+PSIG; if(CUR.view==='produkti') rendered.produkti=VER+'|'+CUR.key+'|'+FAVSIG+'|'+PSIG; store.set('psel',[...PSEL].map(i=>PRODS[i]&&PRODS[i].m+'|'+PRODS[i].n).filter(Boolean)); }
 function selProduct(){
   const ps=selProds(); const byC=new Map(); const ym={};
   ps.forEach(p=>{ addYM(ym,p.ym); p.list.forEach(([cid,y])=>{ let t=byC.get(cid); if(!t){t={};byC.set(cid,t);} addYM(t,y); }); });
@@ -918,14 +925,42 @@ function drawDProds(){
   const lost=S.dTab==='lost';
   $('dProds').innerHTML=list.length?list.map(p=>{
     const k=p.m+'|'+p.n, open=S.dOpen===k;
-    return `<div class="prow${open?' open':''}"><div class="row" data-dopen="${esc(k)}" tabindex="0" role="button" aria-expanded="${open}">
+    const on=PSEL.has(p.i);
+    return `<div class="prow${open?' open':''}"><div class="row${on?' sel':''}" data-dopen="${esc(k)}" tabindex="0" role="button" aria-expanded="${open}">
+      <button class="ck${on?' on':''}" data-psel="${p.i}" aria-pressed="${on}" aria-label="${on?'Noņemt atzīmi':'Atzīmēt'}">${CHK}</button>
       <div class="mn"><div class="t">${esc(p.n)}</div><div class="s"><span class="chip ${p.m}">${MAN_S[p.m]}</span>${lost?` pērn ${fInt(p.pd)} gab.`:''}</div></div>
       <div class="nm"><div class="v">${lost?`<span style="color:var(--faint)">pērn</span> ${fEur0(p.ps)}`:fEur0(p.s)}</div><div class="s">${lost?'<span class="dp down">0 šogad</span>':fInt(p.d)+' gab. '+dpHtml(delta(p.s,p.ps))}</div></div>
     </div>${open?`<div class="exp"><div class="chart" data-mini="${esc(k)}"></div><div class="cap" data-minicap="${esc(k)}"></div><button type="button" class="link" data-go="produkts-${p.i}">Produkta pārskats visās aptiekās →</button></div>`:''}</div>`;
   }).join(''):`<div class="empty">${lost?'Nav produktu, ko aptieka pirka pērn, bet šajā periodā vairs nepērk.':'Nav produktu, kas atbilst filtram.'}</div>`;
+  dShown=list; drawDSel();
   const op=list.find(p=>p.m+'|'+p.n===S.dOpen);
   if(op){ const host=$('dProds').querySelector('[data-mini]'); drawChart(host,$('dProds').querySelector('[data-minicap]'),op.y,{h:130,onPick:()=>{}}); }
 }
+
+/* selected products inside one pharmacy */
+let dShown=[];
+function drawDSel(){
+  const id=CUR.key, q=S.dq.trim(), top=$('dSelTop');
+  const unmarked=dShown.filter(p=>!PSEL.has(p.i)).length;
+  if(q && dShown.length>1){
+    top.innerHTML=`<span>Atrasti <b>${fInt(dShown.length)}</b> produkti</span><span class="sp"></span>`+
+      (unmarked?`<button class="btn" data-dselall>Atzīmēt visus atrastos (${fInt(unmarked)})</button>`:`<button class="btn" data-dselnone>Noņemt atrastos</button>`);
+    top.classList.add('on');
+  } else { top.classList.remove('on'); top.innerHTML=''; }
+  const bar=$('dSelBar'), card=$('dSelCard'), n=PSEL.size;
+  if(!n){ bar.classList.remove('on','has'); bar.innerHTML=''; card.style.display='none'; return; }
+  const R=curR(),P=prevR(), ym={}; let k=0;
+  (D.products[id]||[]).forEach(p=>{ const i=PKEY.get(p.m+'|'+p.n); if(PSEL.has(i)&&(S.manuf==='ALL'||p.m===S.manuf)){ addYM(ym,p.y); k++; } });
+  const [d,s]=sumR(ym,R),[pd,ps]=P?sumR(ym,P):[0,0];
+  const miss=n-k;
+  bar.innerHTML=`<span>Atzīmēti <b>${n}</b> ${n===1?'produkts':'produkti'} · šajā aptiekā <b>${fEur0(s)}</b> · ${fInt(d)} gab. ${dpHtml(delta(s,ps))}${miss?` <span style="color:var(--faint)">(${miss} ${miss===1?'netiek':'netiek'} pirkti šeit)</span>`:''}</span><span class="sp"></span>
+    <button class="btn" data-pselclear>Notīrīt</button><button class="btn" data-dselchart>Grafiks ↓</button><button class="btn pri" data-go="atlase">Visās aptiekās →</button>`;
+  bar.classList.add('on','has');
+  card.style.display='';
+  $('dSelTitle').textContent=`Atzīmētie produkti šajā aptiekā (${n})`;
+  drawChart($('dSelChart'),$('dSelCap'),ym,{onPick:()=>{}});
+}
+function refreshSel(){ if(CUR.view==='produkti') drawSelBars(); else if(CUR.view==='aptieka') drawDSel(); }
 
 /* product detail */
 let pdLast={};
@@ -984,10 +1019,13 @@ document.addEventListener('click',e=>{
   if(ds.m){ S.metric=ds.m; filtersChanged(); return; }
   if(ds.clearmonth!==undefined){ S.month=null; filtersChanged(); return; }
   if(ds.psel!==undefined){ e.preventDefault(); e.stopPropagation(); const i=+ds.psel; PSEL.has(i)?PSEL.delete(i):PSEL.add(i); saveSel();
-    const on=PSEL.has(i); t.classList.toggle('on',on); t.setAttribute('aria-pressed',on); const r=t.closest('.row'); if(r) r.classList.toggle('sel',on); drawSelBars(); return; }
+    const on=PSEL.has(i); t.classList.toggle('on',on); t.setAttribute('aria-pressed',on); const r=t.closest('.row'); if(r) r.classList.toggle('sel',on); refreshSel(); return; }
   if(ds.pselall!==undefined){ pLast.forEach(x=>PSEL.add(x.p.i)); saveSel(); drawPList(); return; }
   if(ds.pselnone!==undefined){ pLast.forEach(x=>PSEL.delete(x.p.i)); saveSel(); drawPList(); return; }
-  if(ds.pselclear!==undefined){ PSEL.clear(); saveSel(); drawPList(); return; }
+  if(ds.pselclear!==undefined){ PSEL.clear(); saveSel(); if(CUR.view==='aptieka') drawDProds(); else drawPList(); return; }
+  if(ds.dselall!==undefined){ dShown.forEach(p=>PSEL.add(p.i)); saveSel(); drawDProds(); return; }
+  if(ds.dselnone!==undefined){ dShown.forEach(p=>PSEL.delete(p.i)); saveSel(); drawDProds(); return; }
+  if(ds.dselchart!==undefined){ const c=$('dSelCard'); if(c) c.scrollIntoView({behavior:'smooth',block:'center'}); return; }
   if(ds.pselx!==undefined){ PSEL.delete(+ds.pselx); saveSel(); rendered.produkti=null; if(PSEL.size){ rProduct('atlase'); } else { goBack('produkti'); } return; }
   if(ds.novall!==undefined){ S.novAll=!S.novAll; rOverview(); return; }
   if(ds.novads){ S.novads=ds.novads; S.region='ALL'; S.cq=''; $('cSearch').value=''; $('cSearchBox').classList.remove('has'); rendered.aptiekas=null; if(CURH==='aptiekas') rClients(); else nav('aptiekas'); return; }
