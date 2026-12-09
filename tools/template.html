@@ -378,6 +378,8 @@ a.btn{text-decoration:none}
         <option value="k">Aptieku skaits ↓</option>
         <option value="n">Nosaukums A–Z</option>
       </select>
+      <label for="pNovads" style="position:absolute;left:-9999px">Novads</label>
+      <select class="sel" id="pNovads"></select>
     </div>
     <div class="selbar" id="pSelTop"></div>
     <div class="card">
@@ -556,7 +558,7 @@ function prep(){
 
 /* ---------- state ---------- */
 const S={year:null,month:null,manuf:store.get('manuf','ALL'),metric:store.get('metric','s'),
-  region:'ALL',cq:'',csort:'s',pq:'',psort:'s',dTab:'all',dq:'',dsort:'s',dOpen:null,pdTab:'buy',pdRegion:'ALL',novads:'ALL',pdNovads:'ALL',novAll:false};
+  region:'ALL',cq:'',csort:'s',pq:'',psort:'s',dTab:'all',dq:'',dsort:'s',dOpen:null,pdTab:'buy',pdRegion:'ALL',novads:'ALL',pnov:'ALL',novAll:false};
 let PSEL=new Set(), PSIG=0;
 let VER=0;
 const HASPREV=()=>S.year!=='ALL' && Y.includes(String(+S.year-1));
@@ -586,15 +588,24 @@ function cStats(){
   cache.c={arr,sorted,map,active:arr.filter(x=>x.s>0||x.d>0).length,pactive:arr.filter(x=>x.ps>0||x.pd>0).length};
   cache.cv=VER; return cache.c;
 }
+const inNov=cid=>S.pnov==='ALL'||(CBY.get(cid)||{}).nv===S.pnov;
+const pymCache={key:null,m:new Map()};
+function pYm(p){
+  if(S.pnov==='ALL') return p.ym;
+  if(pymCache.key!==S.pnov){ pymCache.key=S.pnov; pymCache.m=new Map(); }
+  let ym=pymCache.m.get(p.i); if(ym) return ym;
+  ym={}; for(const [cid,y] of p.list) if(inNov(cid)) addYM(ym,y);
+  pymCache.m.set(p.i,ym); return ym;
+}
 function pStats(){
-  if(cache.pv===VER) return cache.p;
+  const ck=VER+'|'+S.pnov; if(cache.pv===ck) return cache.p;
   const R=curR(),P=prevR();
   const arr=prodsForManuf().map(p=>{
-    const [d,s]=sumR(p.ym,R); const [pd,ps]=P?sumR(p.ym,P):[0,0]; let k=0;
-    for(const [cid,ym] of p.list){ const v=sumR(ym,R); if(v[0]||v[1]) k++; }
+    const ym=pYm(p); const [d,s]=sumR(ym,R); const [pd,ps]=P?sumR(ym,P):[0,0]; let k=0;
+    for(const [cid,y] of p.list){ if(!inNov(cid)) continue; const v=sumR(y,R); if(v[0]||v[1]) k++; }
     return {p,d,s,pd,ps,k};
   }).filter(x=>x.d||x.s||x.pd||x.ps);
-  cache.p={arr}; cache.pv=VER; return cache.p;
+  cache.p={arr}; cache.pv=ck; return cache.p;
 }
 
 /* ---------- charts ---------- */
@@ -759,7 +770,7 @@ function route(h0){
   if(CUR.view) scrollPos[CUR.view+'|'+CUR.key]=window.scrollY;
   const changed=CUR.view!==view||CUR.key!==key;
   if(view==='aptieka' && CUR.key!==key){ S.dTab='all'; S.dq=''; S.dOpen=null; $('dSearch').value=''; addRecent(key); }
-  if(view==='produkts' && CUR.key!==key){ S.pdTab='buy'; S.pdRegion='ALL'; S.pdNovads='ALL'; }
+  if(view==='produkts' && CUR.key!==key){ S.pdTab='buy'; S.pdRegion='ALL'; }
   CUR={view,key}; show(view); renderCurrent(false);
   if(changed){ const sp=scrollPos[view+'|'+key]; window.scrollTo(0, (view==='aptieka'||view==='produkts')&&sp===undefined?0:(sp||0)); }
 }
@@ -834,7 +845,8 @@ let pShown=60, pLast=[];
 function rProducts(){
   const q=norm(S.pq.trim()); let list=pStats().arr.filter(x=>!q||norm(x.p.n).includes(q));
   list=sortArr(list,S.psort); pLast=list;
-  $('pMeta').textContent=`${fInt(list.length)} produkti · ${fEur0(list.reduce((a,x)=>a+x.s,0))}`;
+  pNovSelect();
+  $('pMeta').textContent=`${fInt(list.length)} produkti${S.pnov!=='ALL'?' · '+S.pnov:''} · ${fEur0(list.reduce((a,x)=>a+x.s,0))}`;
   pShown=60; drawPList();
 }
 function drawPList(){
@@ -844,6 +856,11 @@ function drawPList(){
 }
 
 /* multi-select of products */
+function pNovSelect(){
+  const el=$('pNovads'); if(!NVS.length){ el.style.display='none'; return; }
+  el.innerHTML=`<option value="ALL">Visi novadi</option>`+NVS.map(n=>`<option value="${esc(n)}">${esc(n)} (${NVN[n]} apt.)</option>`).join('');
+  el.value=S.pnov; el.classList.toggle('act',S.pnov!=='ALL');
+}
 function selProds(){ return [...PSEL].map(i=>PRODS[i]).filter(p=>p&&(S.manuf==='ALL'||p.m===S.manuf)); }
 function drawSelBars(){
   const q=S.pq.trim(), vis=pLast, n=PSEL.size;
@@ -856,9 +873,9 @@ function drawSelBars(){
   } else { top.classList.remove('on'); top.innerHTML=''; }
   const bar=$('pSelBar');
   if(n){
-    const R=curR(); let s=0,d=0; selProds().forEach(p=>{const v=sumR(p.ym,R); d+=v[0]; s+=v[1];});
+    const R=curR(); let s=0,d=0; selProds().forEach(p=>{const v=sumR(pYm(p),R); d+=v[0]; s+=v[1];});
     const hidden=n-selProds().length;
-    bar.innerHTML=`<span>Atzīmēti <b>${n}</b> ${n===1?'produkts':'produkti'} · <b>${fEur0(s)}</b> · ${fInt(d)} gab.${hidden?` <span style="color:var(--faint)">(${hidden} cita ražotāja)</span>`:''}</span><span class="sp"></span>
+    bar.innerHTML=`<span>Atzīmēti <b>${n}</b> ${n===1?'produkts':'produkti'} · <b>${fEur0(s)}</b> · ${fInt(d)} gab.${S.pnov!=='ALL'?' · '+esc(S.pnov):''}${hidden?` <span style="color:var(--faint)">(${hidden} cita ražotāja)</span>`:''}</span><span class="sp"></span>
       <button class="btn" data-pselclear>Notīrīt</button><button class="btn pri" data-go="atlase">Skatīt kopā →</button>`;
     bar.classList.add('on','has');
   } else { bar.classList.remove('on','has'); bar.innerHTML=''; }
@@ -959,30 +976,38 @@ function refreshSel(){ if(CUR.view==='produkti') drawSelBars(); else if(CUR.view
 let pdLast={};
 function rProduct(i){
   const p=i==='atlase'?selProduct():PRODS[i], R=curR(), P=prevR();
-  const [d,s]=sumR(p.ym,R),[pd,ps]=P?sumR(p.ym,P):[0,0];
-  const rows=p.list.map(([cid,ym])=>{const [d,s]=sumR(ym,R),[pd,ps]=P?sumR(ym,P):[0,0]; return {c:CBY.get(cid),d,s,pd,ps};}).filter(x=>x.d||x.s||x.pd||x.ps);
+  const st=(cid,ym)=>{const [d,s]=sumR(ym,R),[pd,ps]=P?sumR(ym,P):[0,0]; return {c:CBY.get(cid),ym,d,s,pd,ps};};
+  const all=p.list.map(([cid,ym])=>st(cid,ym)).filter(x=>x.c&&(x.d||x.s||x.pd||x.ps));
+  const inR=x=>S.pdRegion==='ALL'||x.c.r===S.pdRegion, inN=x=>S.pnov==='ALL'||x.c.nv===S.pnov;
+  const scoped=S.pdRegion!=='ALL'||S.pnov!=='ALL';
+  let ym=p.ym; if(scoped){ ym={}; p.list.forEach(([cid,y])=>{const c=CBY.get(cid); if(c&&inR({c})&&inN({c})) addYM(ym,y);}); }
+  const [d,s]=sumR(ym,R),[pd,ps]=P?sumR(ym,P):[0,0];
+  const rows=all.filter(x=>inR(x)&&inN(x));
   const buy=rows.filter(x=>x.s||x.d), lost=HASPREV()?rows.filter(x=>!x.s&&!x.d&&(x.ps||x.pd)):[];
+  const scopeTxt=scoped?`<span class="chip reg" style="border-color:var(--accent);color:var(--accent)">${[S.pnov!=='ALL'?esc(S.pnov):'',S.pdRegion!=='ALL'?REG[S.pdRegion]+' (reģions)':''].filter(Boolean).join(' · ')}</span>`:'';
   if(i==='atlase'){
-    $('pdHead').innerHTML=`<div class="mn"><h2>${esc(p.n)}</h2><div class="tags">${p.ms.map(m=>`<span class="chip ${m}">${MAN[m]}</span>`).join('')}<span>summas un aptiekas – visiem atzīmētajiem kopā</span></div>
+    $('pdHead').innerHTML=`<div class="mn"><h2>${esc(p.n)}</h2><div class="tags">${p.ms.map(m=>`<span class="chip ${m}">${MAN[m]}</span>`).join('')}${scopeTxt}<span>summas un aptiekas – visiem atzīmētajiem kopā</span></div>
       <div class="selnames">${p.items.map(x=>`<button type="button" data-pselx="${x.i}" title="Noņemt no atlases"><span>${esc(x.n)}</span><i>✕</i></button>`).join('')}</div></div>`;
   } else
-  $('pdHead').innerHTML=`<div class="mn"><h2>${esc(p.n)}</h2><div class="tags"><span class="chip ${p.m}">${MAN[p.m]}</span></div></div>`;
+  $('pdHead').innerHTML=`<div class="mn"><h2>${esc(p.n)}</h2><div class="tags"><span class="chip ${p.m}">${MAN[p.m]}</span>${scopeTxt}</div></div>`;
   $('pdKpis').innerHTML=kpi('Summa, CIP',fEur(s),kpiDelta(s,ps,fEur0))+kpi('Daudzums',fInt(d)+' gab.',kpiDelta(d,pd,v=>fInt(v)+' gab.'))
     +kpi('Aptiekas, kas pērk',fInt(buy.length),HASPREV()?`<span>pērn ${fInt(rows.filter(x=>x.ps||x.pd).length)}</span>`:'')
-    +(i==='atlase'?kpi('Produkti',fInt(p.items.length),`<span>${p.items.filter(x=>sumR(x.ym,R)[1]>0||sumR(x.ym,R)[0]>0).length} ar pārdošanu periodā</span>`):kpi('Vid. cena',d?fEur(s/d):'—','<span>CIP par gab.</span>'));
-  $('pdChartTitle').textContent=S.year==='ALL'?'Pa gadiem':`Pa mēnešiem · ${S.year}`;
-  drawChart($('pdChart'),$('pdCap'),p.ym);
-  pdLast={buy,lost};
+    +(i==='atlase'?kpi('Produkti',fInt(p.items.length),`<span>${p.items.filter(x=>{const v=sumR(pYm(x),R);return v[0]||v[1];}).length} ar pārdošanu periodā</span>`):kpi('Vid. cena',d?fEur(s/d):'—','<span>CIP par gab.</span>'));
+  $('pdChartTitle').textContent=(S.year==='ALL'?'Pa gadiem':`Pa mēnešiem · ${S.year}`)+(S.pnov!=='ALL'?' · '+S.pnov:'');
+  drawChart($('pdChart'),$('pdCap'),ym);
+  pdLast={all,buy,lost};
   if(!HASPREV()) S.pdTab='buy';
   $('pdTabs').innerHTML=`<button class="${S.pdTab==='buy'?'on':''}" data-pdtab="buy">Pērk<span class="n">${buy.length}</span></button>`+(HASPREV()?`<button class="${S.pdTab==='lost'?'on':''}" data-pdtab="lost">Pārstāja pirkt<span class="n">${lost.length}</span></button>`:'');
   drawPdList();
 }
 function drawPdList(){
-  const base=pdLast[S.pdTab]||[]; const cnt={ALL:base.length}; RORD.forEach(r=>cnt[r]=base.filter(x=>x.c.r===r).length);
+  const isBuy=x=>x.s||x.d, isLost=x=>!x.s&&!x.d&&(x.ps||x.pd);
+  const tabF=S.pdTab==='lost'?isLost:isBuy, all=(pdLast.all||[]).filter(tabF);
+  const inN=x=>S.pnov==='ALL'||x.c.nv===S.pnov, inR=x=>S.pdRegion==='ALL'||x.c.r===S.pdRegion;
+  const forR=all.filter(inN); const cnt={ALL:forR.length}; RORD.forEach(r=>cnt[r]=forR.filter(x=>x.c.r===r).length);
   $('pdRegions').innerHTML=['ALL',...RORD].map(r=>`<button class="${S.pdRegion===r?'on':''}" data-pdregion="${r}">${r==='ALL'?'Visi reģioni':REG[r]}<span class="n">${cnt[r]}</span></button>`).join('');
-  let list=base.filter(x=>S.pdRegion==='ALL'||x.c.r===S.pdRegion);
-  novSelect($('pdNovads'),list,S.pdNovads);
-  if(S.pdNovads!=='ALL') list=list.filter(x=>x.c.nv===S.pdNovads);
+  novSelect($('pdNovads'),all.filter(inR),S.pnov);
+  let list=all.filter(x=>inR(x)&&inN(x));
   list=S.pdTab==='lost'?list.sort((a,b)=>b.ps-a.ps):list.sort((a,b)=>b.s-a.s);
   pdLast.shown=list;
   $('pdList').innerHTML=list.length?list.map(x=>S.pdTab==='lost'?clientRow(x,{val:`<span style="color:var(--faint)">pērn</span> ${fEur0(x.ps)}`,sub:fInt(x.pd)+' gab.'}):clientRow(x)).join(''):'<div class="empty">Nav aptieku šajā atlasē.</div>';
@@ -1027,8 +1052,8 @@ document.addEventListener('click',e=>{
   if(ds.more==='c'){ cShown+=100; drawCList(); return; }
   if(ds.more==='p'){ pShown+=100; drawPList(); return; }
   if(ds.dtab){ S.dTab=ds.dtab; S.dOpen=null; $('dTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.dtab===S.dTab)); drawDProds(); return; }
-  if(ds.pdtab){ S.pdTab=ds.pdtab; S.pdRegion='ALL'; S.pdNovads='ALL'; $('pdTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.pdtab===S.pdTab)); drawPdList(); return; }
-  if(ds.pdregion){ S.pdRegion=ds.pdregion; drawPdList(); return; }
+  if(ds.pdtab){ S.pdTab=ds.pdtab; $('pdTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.pdtab===S.pdTab)); drawPdList(); return; }
+  if(ds.pdregion){ S.pdRegion=ds.pdregion; rProduct(CUR.key); return; }
   if(ds.dopen){ S.dOpen=S.dOpen===ds.dopen?null:ds.dopen; drawDProds(); return; }
   if(ds.clear){ const i=$(ds.clear); i.value=''; i.dispatchEvent(new Event('input')); i.focus(); return; }
   if(ds.back){ goBack(ds.back); return; }
@@ -1045,7 +1070,8 @@ $('pSearch').addEventListener('input',debounce(e=>{S.pq=e.target.value; $('pSear
 $('dSearch').addEventListener('input',debounce(e=>{S.dq=e.target.value; drawDProds();},100));
 $('cSort').addEventListener('change',e=>{S.csort=e.target.value; rClients();});
 $('cNovads').addEventListener('change',e=>{S.novads=e.target.value; rClients();});
-$('pdNovads').addEventListener('change',e=>{S.pdNovads=e.target.value; drawPdList();});
+$('pdNovads').addEventListener('change',e=>{S.pnov=e.target.value; rendered.produkti=null; rProduct(CUR.key);});
+$('pNovads').addEventListener('change',e=>{S.pnov=e.target.value; rProducts();});
 $('pSort').addEventListener('change',e=>{S.psort=e.target.value; rProducts();});
 $('dSort').addEventListener('change',e=>{S.dsort=e.target.value; drawDProds();});
 $('cCopy').addEventListener('click',()=>copyTSV([['Klienta Nr.','Aptieka','Adrese','Reģions','Novads','Daudzums','Summa CIP',...hdrPrev()],...cLast.map(x=>[x.c.id,x.c.n,x.c.a,REG[x.c.r]||'',x.c.nv||'',num(x.d),num(x.s,1),...valPrev(x)])]));
