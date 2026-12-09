@@ -1,7 +1,7 @@
 """Build the report HTML from tools/template.html and a data JSON.
 
 Usage: python3 build.py data.json out.html [--pwa]
-data.json: {"clients":[{id,n,a,r}], "overview":{id:{year:[[qty,sum]x12]}},
+data.json: {"clients":[{id,n,a,r,nv?}], "overview":{id:{year:[[qty,sum]x12]}},
             "manuf":{id:{year:{KEY:[[qty,sum]x12]}}}, "products":{id:[{n,m,y:{year:[[qty,sum]x12]}}]}}
 --pwa adds manifest/icon tags and enables the service worker + install hint (for GitHub Pages).
 """

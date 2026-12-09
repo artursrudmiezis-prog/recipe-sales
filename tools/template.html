@@ -75,6 +75,8 @@ header.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--b
 .sel{appearance:none;-webkit-appearance:none;background:var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238B93A2' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
   border:1px solid var(--line);border-radius:11px;padding:7px 30px 7px 11px;font-size:13px;font-weight:500}
 .sel:disabled{opacity:.45}
+.sel.act{border-color:var(--accent);color:var(--accent)}
+button.chip{font-family:inherit;cursor:pointer}
 .period{font-size:12px;color:var(--muted);padding:0 0 10px;margin-top:-2px}
 .period b{color:var(--text);font-weight:600}
 
@@ -290,6 +292,10 @@ a.btn{text-decoration:none}
         <div class="bars" id="ovManuf"></div>
       </div>
     </div>
+    <div class="card" id="ovNovCard">
+      <div class="card-h"><h2>Novadi</h2><span class="sp"></span><span class="hint">pieskaries, lai redzētu aptiekas</span></div>
+      <div class="bars" id="ovNov"></div>
+    </div>
     <div class="grid g2" id="ovMovers">
       <div class="card">
         <div class="card-h"><h2>Lielākais pieaugums</h2><span class="sp"></span><span class="hint">€ pret pērno gadu</span></div>
@@ -329,6 +335,8 @@ a.btn{text-decoration:none}
         <option value="dsn">Kritums € ↓</option>
         <option value="n">Nosaukums A–Z</option>
       </select>
+      <label for="cNovads" style="position:absolute;left:-9999px">Novads</label>
+      <select class="sel" id="cNovads"></select>
     </div>
     <div class="chips" id="cRegions"></div>
     <div class="card">
@@ -425,7 +433,7 @@ a.btn{text-decoration:none}
     <div class="card">
       <div class="card-h"><h2>Aptiekas</h2><span class="sp"></span><button class="btn" id="pdCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>Kopēt Excel</button></div>
       <div class="tools" style="margin-bottom:8px"><div class="chips" id="pdTabs"></div></div>
-      <div class="tools" style="margin-bottom:6px"><div class="chips" id="pdRegions"></div></div>
+      <div class="tools" style="margin-bottom:6px"><div class="chips" id="pdRegions"></div><label for="pdNovads" style="position:absolute;left:-9999px">Novads</label><select class="sel" id="pdNovads"></select></div>
       <div class="list" id="pdList"></div>
     </div>
   </section>
@@ -492,7 +500,8 @@ async function loadData(){
   return JSON.parse(window.pako.ungzip(bytes,{to:'string'}));
 }
 let D,CL,CBY,Y,MAXY,UPTO;
-const CYM={ALL:{},RFF:{},SIL:{}}, GYM={ALL:{},RFF:{},SIL:{}}, RYM={ALL:{},RFF:{},SIL:{}};
+const CYM={ALL:{},RFF:{},SIL:{}}, GYM={ALL:{},RFF:{},SIL:{}}, RYM={ALL:{},RFF:{},SIL:{}}, NYM={ALL:{},RFF:{},SIL:{}};
+let NVS=[], NVN={};
 let PRODS=[], PKEY=new Map();
 const z12=()=>ALL12.map(()=>[0,0]);
 function addYM(t,ym){ for(const y in ym){ if(!t[y]) t[y]=z12(); const a=ym[y],b=t[y]; for(let m=0;m<12;m++){b[m][0]+=a[m][0];b[m][1]+=a[m][1];} } }
@@ -506,19 +515,22 @@ function prep(){
     const ov=D.overview[c.id]||{}; CYM.ALL[c.id]=ov;
     const mm=D.manuf[c.id]||{};
     ['RFF','SIL'].forEach(k=>{const o={}; for(const y in mm){ if(mm[y][k]) o[y]=mm[y][k]; } CYM[k][c.id]=o;});
-    for(const mk of ['ALL','RFF','SIL']){ addYM(GYM[mk],CYM[mk][c.id]); if(RYM[mk][c.r]) addYM(RYM[mk][c.r],CYM[mk][c.id]); }
+    for(const mk of ['ALL','RFF','SIL']){ addYM(GYM[mk],CYM[mk][c.id]); if(RYM[mk][c.r]) addYM(RYM[mk][c.r],CYM[mk][c.id]);
+      if(c.nv){ if(!NYM[mk][c.nv]) NYM[mk][c.nv]={}; addYM(NYM[mk][c.nv],CYM[mk][c.id]); } }
+    if(c.nv) NVN[c.nv]=(NVN[c.nv]||0)+1;
     (D.products[c.id]||[]).forEach(p=>{
       const key=p.m+'|'+p.n; let i=PKEY.get(key);
       if(i===undefined){ i=PRODS.length; PKEY.set(key,i); PRODS.push({i,n:p.n,m:p.m,list:[],ym:{}}); }
       PRODS[i].list.push([c.id,p.y]); addYM(PRODS[i].ym,p.y);
     });
   });
+  NVS=Object.keys(NVN).sort((a,b)=>a==='Ārzemes'?1:b==='Ārzemes'?-1:a.localeCompare(b,'lv'));
   UPTO=12; const g=GYM.ALL[MAXY]; if(g){ let last=-1; g.forEach((v,i)=>{if(v[0]||v[1]) last=i;}); UPTO=last+1; }
 }
 
 /* ---------- state ---------- */
 const S={year:null,month:null,manuf:store.get('manuf','ALL'),metric:store.get('metric','s'),
-  region:'ALL',cq:'',csort:'s',pq:'',psort:'s',dTab:'all',dq:'',dsort:'s',dOpen:null,pdTab:'buy',pdRegion:'ALL'};
+  region:'ALL',cq:'',csort:'s',pq:'',psort:'s',dTab:'all',dq:'',dsort:'s',dOpen:null,pdTab:'buy',pdRegion:'ALL',novads:'ALL',pdNovads:'ALL',novAll:false};
 let VER=0;
 const HASPREV=()=>S.year!=='ALL' && Y.includes(String(+S.year-1));
 function lim(y){return y===MAXY?UPTO:12;}
@@ -542,6 +554,7 @@ function cStats(){
   const arr=CL.map(c=>{const ym=CYM[mk][c.id]; const [d,s]=sumR(ym,R); const [pd,ps]=P?sumR(ym,P):[0,0]; return {c,d,s,pd,ps,rk:0,rrk:0};});
   const sorted=arr.slice().sort((a,b)=>b.s-a.s); sorted.forEach((x,i)=>x.rk=i+1);
   RORD.forEach(r=>{ sorted.filter(x=>x.c.r===r).forEach((x,i)=>x.rrk=i+1); });
+  const nvc={}; sorted.forEach(x=>{ if(x.c.nv){ nvc[x.c.nv]=(nvc[x.c.nv]||0)+1; x.nrk=nvc[x.c.nv]; } });
   const map=new Map(arr.map(x=>[x.c.id,x]));
   cache.c={arr,sorted,map,active:arr.filter(x=>x.s>0||x.d>0).length,pactive:arr.filter(x=>x.ps>0||x.pd>0).length};
   cache.cv=VER; return cache.c;
@@ -661,6 +674,16 @@ function barRows(items,tot,clickable){
     </${clickable?'button':'div'}>`; }).join('');
 }
 
+/* ---------- novads select ---------- */
+const NV_LOC={'Rīga':'Rīgā','Daugavpils':'Daugavpilī','Jelgava':'Jelgavā','Jūrmala':'Jūrmalā','Liepāja':'Liepājā','Rēzekne':'Rēzeknē','Ventspils':'Ventspilī'};
+function nvLoc(n){ return NV_LOC[n]||(/novads$/.test(n)?'novadā':esc(n)); }
+function novSelect(el,base,cur){
+  if(!NVS.length){ el.style.display='none'; return; }
+  const cnt={}; base.forEach(x=>{ if(x.c.nv) cnt[x.c.nv]=(cnt[x.c.nv]||0)+1; });
+  el.innerHTML=`<option value="ALL">Visi novadi (${fInt(base.length)})</option>`+NVS.filter(n=>cnt[n]||n===cur).map(n=>`<option value="${esc(n)}">${esc(n)} (${cnt[n]||0})</option>`).join('');
+  el.value=cur; el.classList.toggle('act',cur!=='ALL');
+}
+
 /* ---------- filters UI ---------- */
 function renderFilters(){
   $('fYear').innerHTML=[...Y,'ALL'].map(y=>`<button class="${S.year===y?'on':''}" data-year="${y}">${y==='ALL'?'Visi gadi':y}</button>`).join('');
@@ -707,7 +730,7 @@ function route(h0){
   if(CUR.view) scrollPos[CUR.view+'|'+CUR.key]=window.scrollY;
   const changed=CUR.view!==view||CUR.key!==key;
   if(view==='aptieka' && CUR.key!==key){ S.dTab='all'; S.dq=''; S.dOpen=null; $('dSearch').value=''; addRecent(key); }
-  if(view==='produkts' && CUR.key!==key){ S.pdTab='buy'; S.pdRegion='ALL'; }
+  if(view==='produkts' && CUR.key!==key){ S.pdTab='buy'; S.pdRegion='ALL'; S.pdNovads='ALL'; }
   CUR={view,key}; show(view); renderCurrent(false);
   if(changed){ const sp=scrollPos[view+'|'+key]; window.scrollTo(0, (view==='aptieka'||view==='produkts')&&sp===undefined?0:(sp||0)); }
 }
@@ -731,6 +754,13 @@ function rOverview(){
   const regs=RORD.map(r=>{const ym=RYM[S.manuf][r]; const [d,s]=sumR(ym,R), [pd,ps]=P?sumR(ym,P):[0,0]; const n=CL.filter(c=>c.r===r).length;
     return {label:REG[r],small:n+' aptiekas',s,d,ps,pd,attr:`data-region="${r}"`};});
   $('ovRegions').innerHTML=barRows(regs,regs.reduce((a,b)=>a+b.s,0),true);
+  $('ovNovCard').style.display=NVS.length?'':'none';
+  if(NVS.length){
+    const nvs=NVS.map(n=>{const ym=NYM[S.manuf][n]; const [d,s]=sumR(ym,R), [pd,ps]=P?sumR(ym,P):[0,0];
+      return {label:esc(n),small:NVN[n]+' aptiekas',s,d,ps,pd,attr:`data-novads="${esc(n)}"`};}).sort((a,b)=>b.s-a.s);
+    const tot=nvs.reduce((a,b)=>a+b.s,0), show=S.novAll?nvs:nvs.slice(0,10);
+    $('ovNov').innerHTML=barRows(show,tot,true)+(nvs.length>10?`<button class="more" data-novall>${S.novAll?'Rādīt mazāk':'Rādīt visus novadus ('+nvs.length+')'}</button>`:'');
+  }
   $('ovManufCard').style.display=S.manuf==='ALL'?'':'none';
   if(S.manuf==='ALL'){
     const ms=['RFF','SIL'].map(k=>{const [d,s]=sumR(GYM[k],R),[pd,ps]=P?sumR(GYM[k],P):[0,0]; return {label:MAN[k],s,d,ps,pd,color:`var(--${k.toLowerCase()})`,attr:`data-manuf="${k}"`};}).sort((a,b)=>b.s-a.s);
@@ -758,6 +788,8 @@ function rClients(){
   match.forEach(x=>{cnt.ALL++; if(cnt[x.c.r]!==undefined) cnt[x.c.r]++;});
   $('cRegions').innerHTML=['ALL',...RORD].map(r=>`<button class="${S.region===r?'on':''}" data-cregion="${r}">${r==='ALL'?'Visi reģioni':REG[r]}<span class="n">${cnt[r]}</span></button>`).join('');
   let list=match.filter(x=>S.region==='ALL'||x.c.r===S.region);
+  novSelect($('cNovads'),list,S.novads);
+  if(S.novads!=='ALL') list=list.filter(x=>x.c.nv===S.novads);
   list=sortArr(list,S.csort); cLast=list;
   const act=list.filter(x=>x.s>0||x.d>0).length;
   $('cMeta').textContent=`${fInt(list.length)} aptiekas · ${fInt(act)} ar pirkumiem periodā · ${fEur0(list.reduce((a,x)=>a+x.s,0))}`;
@@ -765,7 +797,7 @@ function rClients(){
 }
 function drawCList(){
   const list=cLast;
-  $('cList').innerHTML=list.length?list.slice(0,cShown).map(x=>clientRow(x,{spark:true})).join('')+(list.length>cShown?`<button class="more" data-more="c">Rādīt vēl (${fInt(list.length-cShown)})</button>`:''):'<div class="empty">Nekas netika atrasts. Pamēģini citu vārdu vai reģionu.</div>';
+  $('cList').innerHTML=list.length?list.slice(0,cShown).map(x=>clientRow(x,{spark:true})).join('')+(list.length>cShown?`<button class="more" data-more="c">Rādīt vēl (${fInt(list.length-cShown)})</button>`:''):'<div class="empty">Nekas netika atrasts. Pamēģini citu vārdu, reģionu vai novadu.</div>';
 }
 
 /* products list */
@@ -798,7 +830,7 @@ function rClient(id){
   const regN=CL.filter(k=>k.r===c.r).length;
   const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((c.a||'')+', Latvija');
   $('dHead').innerHTML=`<div class="mn"><h2>${esc(c.n)}</h2><div class="ad">${esc(c.a||'—')}</div>
-    <div class="tags"><span class="chip reg">${REG[c.r]||'—'}</span><span>Klienta Nr. ${esc(c.id)}</span>${x.s>0?`<span>· #${x.rrk} no ${regN} reģionā · #${x.rk} Latvijā</span>`:''}</div></div>
+    <div class="tags"><span class="chip reg">${REG[c.r]||'—'}</span>${c.nv?`<button type="button" class="chip reg" data-novads="${esc(c.nv)}" title="Visas aptiekas šajā novadā">${esc(c.nv)}</button>`:''}<span>Klienta Nr. ${esc(c.id)}</span>${x.s>0?`<span>· #${x.rrk} no ${regN} reģionā${c.nv?` · #${x.nrk} no ${NVN[c.nv]} ${nvLoc(c.nv)}`:''} · #${x.rk} Latvijā</span>`:''}</div></div>
     <div class="acts"><a class="btn" href="${maps}" target="_blank" rel="noopener" title="Atvērt Google Maps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Karte</a>
     <button class="star${fav?' on':''}" data-star="${id}" aria-label="${fav?'Noņemt no izlases':'Pievienot izlasei'}">${STAR}</button></div>`;
   const R=curR(),P=prevR();
@@ -859,6 +891,8 @@ function drawPdList(){
   const base=pdLast[S.pdTab]||[]; const cnt={ALL:base.length}; RORD.forEach(r=>cnt[r]=base.filter(x=>x.c.r===r).length);
   $('pdRegions').innerHTML=['ALL',...RORD].map(r=>`<button class="${S.pdRegion===r?'on':''}" data-pdregion="${r}">${r==='ALL'?'Visi reģioni':REG[r]}<span class="n">${cnt[r]}</span></button>`).join('');
   let list=base.filter(x=>S.pdRegion==='ALL'||x.c.r===S.pdRegion);
+  novSelect($('pdNovads'),list,S.pdNovads);
+  if(S.pdNovads!=='ALL') list=list.filter(x=>x.c.nv===S.pdNovads);
   list=S.pdTab==='lost'?list.sort((a,b)=>b.ps-a.ps):list.sort((a,b)=>b.s-a.s);
   pdLast.shown=list;
   $('pdList').innerHTML=list.length?list.map(x=>S.pdTab==='lost'?clientRow(x,{val:`<span style="color:var(--faint)">pērn</span> ${fEur0(x.ps)}`,sub:fInt(x.pd)+' gab.'}):clientRow(x)).join(''):'<div class="empty">Nav aptieku šajā atlasē.</div>';
@@ -887,12 +921,14 @@ document.addEventListener('click',e=>{
   if(ds.manuf){ S.manuf=ds.manuf; filtersChanged(); return; }
   if(ds.m){ S.metric=ds.m; filtersChanged(); return; }
   if(ds.clearmonth!==undefined){ S.month=null; filtersChanged(); return; }
-  if(ds.region){ S.region=ds.region; S.cq=''; $('cSearch').value=''; $('cSearchBox').classList.remove('has'); rendered.aptiekas=null; if(CURH==='aptiekas') rClients(); else nav('aptiekas'); return; }
+  if(ds.novall!==undefined){ S.novAll=!S.novAll; rOverview(); return; }
+  if(ds.novads){ S.novads=ds.novads; S.region='ALL'; S.cq=''; $('cSearch').value=''; $('cSearchBox').classList.remove('has'); rendered.aptiekas=null; if(CURH==='aptiekas') rClients(); else nav('aptiekas'); return; }
+  if(ds.region){ S.region=ds.region; S.novads='ALL'; S.cq=''; $('cSearch').value=''; $('cSearchBox').classList.remove('has'); rendered.aptiekas=null; if(CURH==='aptiekas') rClients(); else nav('aptiekas'); return; }
   if(ds.cregion){ S.region=ds.cregion; rClients(); return; }
   if(ds.more==='c'){ cShown+=100; drawCList(); return; }
   if(ds.more==='p'){ pShown+=100; drawPList(); return; }
   if(ds.dtab){ S.dTab=ds.dtab; S.dOpen=null; $('dTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.dtab===S.dTab)); drawDProds(); return; }
-  if(ds.pdtab){ S.pdTab=ds.pdtab; S.pdRegion='ALL'; $('pdTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.pdtab===S.pdTab)); drawPdList(); return; }
+  if(ds.pdtab){ S.pdTab=ds.pdtab; S.pdRegion='ALL'; S.pdNovads='ALL'; $('pdTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.pdtab===S.pdTab)); drawPdList(); return; }
   if(ds.pdregion){ S.pdRegion=ds.pdregion; drawPdList(); return; }
   if(ds.dopen){ S.dOpen=S.dOpen===ds.dopen?null:ds.dopen; drawDProds(); return; }
   if(ds.clear){ const i=$(ds.clear); i.value=''; i.dispatchEvent(new Event('input')); i.focus(); return; }
@@ -909,12 +945,14 @@ $('cSearch').addEventListener('input',debounce(e=>{S.cq=e.target.value; $('cSear
 $('pSearch').addEventListener('input',debounce(e=>{S.pq=e.target.value; $('pSearchBox').classList.toggle('has',!!S.pq); rProducts();},120));
 $('dSearch').addEventListener('input',debounce(e=>{S.dq=e.target.value; drawDProds();},100));
 $('cSort').addEventListener('change',e=>{S.csort=e.target.value; rClients();});
+$('cNovads').addEventListener('change',e=>{S.novads=e.target.value; rClients();});
+$('pdNovads').addEventListener('change',e=>{S.pdNovads=e.target.value; drawPdList();});
 $('pSort').addEventListener('change',e=>{S.psort=e.target.value; rProducts();});
 $('dSort').addEventListener('change',e=>{S.dsort=e.target.value; drawDProds();});
-$('cCopy').addEventListener('click',()=>copyTSV([['Klienta Nr.','Aptieka','Adrese','Reģions','Daudzums','Summa CIP',...hdrPrev()],...cLast.map(x=>[x.c.id,x.c.n,x.c.a,REG[x.c.r]||'',num(x.d),num(x.s,1),...valPrev(x)])]));
+$('cCopy').addEventListener('click',()=>copyTSV([['Klienta Nr.','Aptieka','Adrese','Reģions','Novads','Daudzums','Summa CIP',...hdrPrev()],...cLast.map(x=>[x.c.id,x.c.n,x.c.a,REG[x.c.r]||'',x.c.nv||'',num(x.d),num(x.s,1),...valPrev(x)])]));
 $('pCopy').addEventListener('click',()=>copyTSV([['Produkts','Ražotājs','Aptiekas','Daudzums','Summa CIP',...hdrPrev()],...pLast.map(x=>[x.p.n,MAN_S[x.p.m],x.k,num(x.d),num(x.s,1),...valPrev(x)])]));
 $('dCopy').addEventListener('click',()=>{ const c=CBY.get(CUR.key); copyTSV([['Produkts','Ražotājs','Daudzums','Summa CIP',...hdrPrev()],...(dLast[S.dTab]||[]).map(x=>[x.n,MAN_S[x.m],num(x.d),num(x.s,1),...valPrev(x)])]); });
-$('pdCopy').addEventListener('click',()=>copyTSV([['Klienta Nr.','Aptieka','Adrese','Reģions','Daudzums','Summa CIP',...hdrPrev()],...(pdLast.shown||[]).map(x=>[x.c.id,x.c.n,x.c.a,REG[x.c.r]||'',num(x.d),num(x.s,1),...valPrev(x)])]));
+$('pdCopy').addEventListener('click',()=>copyTSV([['Klienta Nr.','Aptieka','Adrese','Reģions','Novads','Daudzums','Summa CIP',...hdrPrev()],...(pdLast.shown||[]).map(x=>[x.c.id,x.c.n,x.c.a,REG[x.c.r]||'',x.c.nv||'',num(x.d),num(x.s,1),...valPrev(x)])]));
 let lastW=window.innerWidth; window.addEventListener('resize',debounce(()=>{ if(Math.abs(window.innerWidth-lastW)<30) return; lastW=window.innerWidth; renderCurrent(true); },200));
 
 /* ---------- app install / offline ---------- */
