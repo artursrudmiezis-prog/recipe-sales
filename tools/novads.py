@@ -35,7 +35,7 @@ TOWN = {
  "Tukums":"Tukuma","Sigulda":"Siguldas","Preiļi":"Preiļu","Saldus":"Saldus","Limbaži":"Limbažu","Olaine":"Olaines","Aizkraukle":"Aizkraukles",
  "Mārupe":"Mārupes","Valka":"Valkas","Garkalne":"Ropažu","Ilūkste":"Augšdaugavas","Viesīte":"Jēkabpils","Saulkrasti":"Saulkrastu","Ādaži":"Ādažu",
  "Dagda":"Krāslavas","Baldone":"Ķekavas","Birzgale":"Ogres","Ikšķele":"Ogres","Līvāni":"Līvānu","Lēdmane":"Ogres","Baloži":"Ķekavas","Ulbroka":"Ropažu",
- "Staļģene":"Jelgavas","Rūjiena":"Valmieras","Kārsava":"Ludzas","Riga":"Rīga",
+ "Staļģene":"Jelgavas","Rūjiena":"Valmieras","Kārsava":"Ludzas","Riga":"Rīga","Liepaja":"Liepāja","Jurmala":"Jūrmala","Rezekne":"Rēzekne",
 }
 CITY_SET=set(CITIES)
 def label(stem):

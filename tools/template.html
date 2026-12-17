@@ -732,7 +732,7 @@ function renderFilters(){
   $('fManuf').innerHTML=[['ALL','Visi ražotāji'],['RFF','RFF'],['SIL','Silvanols']].map(([k,t])=>`<button class="${S.manuf===k?'on '+k.toLowerCase():''}" data-manuf="${k}">${t}</button>`).join('');
   let pn=`Periods: <b>${periodText()}</b>${manufText()}`;
   if(HASPREV()) pn+=` · salīdzinot ar ${prevText()}`;
-  if(S.year===MAXY && (S.month===null||S.month===UPTO-1) && UPTO<12 && LAST_PARTIAL) pn+=` · ${MF[UPTO-1]} vēl nav noslēgts`;
+  if(S.year===MAXY && (S.month===null||S.month===UPTO-1) && LAST_PARTIAL) pn+=` · ${MF[UPTO-1]} vēl nav noslēgts`;
   $('periodNote').innerHTML=pn;
   document.querySelectorAll('[data-metric]').forEach(el=>{ el.innerHTML=`<button class="${S.metric==='s'?'on':''}" data-m="s">€</button><button class="${S.metric==='d'?'on':''}" data-m="d">gab.</button>`; });
 }
